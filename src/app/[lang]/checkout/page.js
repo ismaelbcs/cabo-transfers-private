@@ -14,6 +14,34 @@ import { sendEmail } from '../../../utils/sendEmail';
 import PhoneInputWithCountry from '../../../components/PhoneInputWithCountry';
 
 // =========================================================
+// HELPER: EXTRAER EXTRAS SOLICITADOS (CAR SEAT, BABY SEAT, BOOSTER, SHOPPING STOP, ETC.)
+// =========================================================
+const obtenerListaExtras = (item, lang = 'es') => {
+  const isEs = lang === 'es';
+  const cfg = item?.config || {};
+  const detExtras = item?.detalles?.extras || item?.detalles || {};
+  const extEsp = item?.extrasEspeciales || {};
+
+  const carSeat = Number(cfg.carSeat ?? detExtras.carSeat ?? extEsp.carSeat ?? item?.carSeat ?? 0);
+  const babySeat = Number(cfg.babySeat ?? detExtras.babySeat ?? extEsp.babySeat ?? item?.babySeat ?? 0);
+  const boosterSeat = Number(cfg.boosterSeat ?? detExtras.boosterSeat ?? extEsp.boosterSeat ?? item?.boosterSeat ?? 0);
+  const shoppingStop = Boolean(cfg.shoppingStop || cfg.paradaCompras || detExtras.shoppingStop || detExtras.paradaCompras || extEsp.shoppingStop || extEsp.paradaCompras || item?.shoppingStop || item?.paradaCompras);
+  const rosas = Boolean(cfg.rosas || detExtras.rosas || extEsp.rosas);
+  const vino = Boolean(cfg.vino || detExtras.vino || extEsp.vino);
+  const vinoEspumoso = Boolean(cfg.vinoEspumoso || detExtras.vinoEspumoso || extEsp.vinoEspumoso);
+
+  const lista = [];
+  if (carSeat > 0) lista.push(isEs ? `${carSeat}x Silla de Auto (Car Seat)` : `${carSeat}x Car Seat`);
+  if (babySeat > 0) lista.push(isEs ? `${babySeat}x Silla de Bebé (Baby Seat)` : `${babySeat}x Baby Seat`);
+  if (boosterSeat > 0) lista.push(isEs ? `${boosterSeat}x Asiento Elevador (Booster Seat)` : `${boosterSeat}x Booster Seat`);
+  if (shoppingStop) lista.push(isEs ? `🛒 Parada de Compras (Shopping Stop) (+$30 USD)` : `🛒 Grocery / Shopping Stop (+$30 USD)`);
+  if (rosas) lista.push(isEs ? `🌹 Rosas (+$50 USD)` : `🌹 Roses (+$50 USD)`);
+  if (vino) lista.push(isEs ? `🍷 Botella de Vino (+$70 USD)` : `🍷 Bottle of Wine (+$70 USD)`);
+  if (vinoEspumoso) lista.push(isEs ? `🥂 Vino Espumoso (+$70 USD)` : `🥂 Sparkling Wine (+$70 USD)`);
+  return lista;
+};
+
+// =========================================================
 // 1. GENERADOR DE PLANTILLA HTML PARA ADMIN
 // =========================================================
 const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
@@ -45,7 +73,8 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
   let horaIdaEspecial = 'N/A';
   let horaRegresoEspecial = 'N/A';
   
-  const isSpecial = ['cena', 'golf', 'nightlife', 'hotel', 'especiales'].includes(item.tipoEspecial) || item.detalles || (item.config && !item.flightInfo?.aerolinea);
+  const isAirportTransfer = ['aeropuerto_hotel', 'hotel_aeropuerto', 'redondo'].includes(item.servicio) || item.tipoEspecial === 'transporte';
+  const isSpecial = !isAirportTransfer && (['cena', 'golf', 'nightlife', 'hotel', 'hotel-hotel', 'especiales', 'yacht'].includes(item.tipoEspecial) || Boolean(item.detalles));
   
   if (isSpecial) {
      if (item.detalles) {
@@ -56,14 +85,14 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
          horaIdaEspecial = item.detalles.horaIda || 'N/A';
          horaRegresoEspecial = item.detalles.horaRegreso || 'N/A';
      } else if (item.config) {
-         hotelOrigen = item.config.cenaOrigen || item.config.golfOrigen || item.config.nightlifeOrigen || item.config.hotelOrigen || item.config.hotelId || 'N/A';
+         hotelOrigen = item.config.transportHotel || item.config.cenaOrigen || item.config.golfOrigen || item.config.nightlifeOrigen || item.config.hotelOrigen || item.config.hotelId || 'N/A';
          if (hotelOrigen !== 'N/A' && hotelOrigen.includes('|')) hotelOrigen = hotelOrigen.split('|')[0];
          
-         destino = item.config.cenaRestauranteNombre || item.config.golfLugarNombre || item.config.nightlifeLugarNombre || item.config.hotelLugarNombre || item.config.destino || 'N/A';
-         paxEspecial = item.config.cenaPax || item.config.golfPax || item.config.nightlifePax || item.config.hotelPax || item.config.pasajeros || 'N/A';
-         fechaEspecial = item.config.cenaFecha || item.config.golfFecha || item.config.nightlifeFecha || item.config.hotelFecha || item.config.fechaLlegada || 'N/A';
-         horaIdaEspecial = item.config.cenaHora || item.config.golfHora || item.config.nightlifeHora || item.config.hotelHora || item.config.horaLlegada || item.config.horaPickUp || 'N/A';
-         horaRegresoEspecial = item.config.cenaHoraRegreso || item.config.golfHoraRegreso || item.config.nightlifeHoraRegreso || 'N/A';
+         destino = item.config.yachtName || item.config.cenaRestauranteNombre || item.config.golfLugarNombre || item.config.golfNombre || item.config.nightlifeLugarNombre || item.config.hotelLugarNombre || item.config.hotelNombre || item.config.destino || 'N/A';
+         paxEspecial = item.config.guests || item.config.cenaPax || item.config.golfPax || item.config.nightlifePax || item.config.hotelPax || item.config.pasajeros || 'N/A';
+         fechaEspecial = item.config.charterDate || item.config.cenaFecha || item.config.golfFecha || item.config.nightlifeFecha || item.config.hotelFecha || item.config.fechaLlegada || 'N/A';
+         horaIdaEspecial = item.config.hotelPickupTime || item.config.cenaHora || item.config.golfHora || item.config.nightlifeHora || item.config.hotelHora || item.config.horaLlegada || item.config.horaPickUp || 'N/A';
+         horaRegresoEspecial = item.config.marinaReturnTime || item.config.cenaHoraRegreso || item.config.golfHoraRegreso || item.config.nightlifeHoraRegreso || 'N/A';
      }
   }
 
@@ -77,6 +106,20 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
   const aerolineaSalida = item.flightInfo?.aerolineaSalida ? `${item.flightInfo.aerolineaSalida} (Vuelo: ${item.flightInfo.vueloSalida || 'N/A'})` : 'N/A';
   const horaSalida = item.flightInfo?.horaSalida || 'N/A';
   const horaPickUp = item.flightInfo?.horaPickUp || 'N/A';
+
+  const extrasList = obtenerListaExtras(item, 'es');
+  const extrasRowHTML = extrasList.length > 0 ? `
+              <tr>
+                <td style="color: #047857; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px; vertical-align: top;">Extras Solicitados:</td>
+                <td style="color: #047857; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">
+                  ${extrasList.map(ex => `<div style="margin-bottom: 4px; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 8px; border-radius: 6px; display: inline-block;">+ ${ex}</div>`).join('<br/>')}
+                </td>
+              </tr>` : '';
+  const comentariosItemRowHTML = item.config?.comentarios ? `
+              <tr>
+                <td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px; vertical-align: top;">Comentarios / Pick-up:</td>
+                <td style="color: #1e293b; font-size: 14px; font-weight: 600; font-style: italic; text-align: right; width: 60%; padding-bottom: 14px;">"${item.config.comentarios}"</td>
+              </tr>` : '';
 
   const ladaDigits = (ladaCliente || '').replace(/\D/g, '');
   const telDigits = (rawTelefono !== 'N/A' ? rawTelefono : '').replace(/\D/g, '');
@@ -94,6 +137,8 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hotel:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${hotelOrigen}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Para donde van:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${destino}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Pax:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${paxEspecial}</td></tr>
+              ${extrasRowHTML}
+              ${comentariosItemRowHTML}
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaEspecial}</td></tr>
               <tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora de recogida:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaIdaEspecial}</td></tr>
               ${horaRegresoEspecial !== 'N/A' && horaRegresoEspecial ? `<tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora de regreso:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaRegresoEspecial}</td></tr>` : ''}
@@ -102,6 +147,8 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px;">
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hotel / Destino:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${hotelDestino}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Pasajeros Totales:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${pasajeros}</td></tr>
+              ${extrasRowHTML}
+              ${comentariosItemRowHTML}
               ${fechaLlegada !== 'N/A' && fechaLlegada ? `<tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha del Servicio:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaLlegada}</td></tr>` : ''}
               ${fechaSalida !== 'N/A' && fechaSalida ? `<tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Regreso:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>` : ''}
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Aerolínea Llegada:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${aerolineaLlegada}</td></tr>
@@ -228,6 +275,7 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
 
   const aerolineaLlegada = item.flightInfo?.aerolinea ? `${item.flightInfo.aerolinea}${item.flightInfo.vuelo ? ` (${item.flightInfo.vuelo})` : ''}${item.flightInfo.hora ? ` - ${item.flightInfo.hora}` : ''}` : '';
   const aerolineaSalida = item.flightInfo?.aerolineaSalida ? `${item.flightInfo.aerolineaSalida}${item.flightInfo.vueloSalida ? ` (${item.flightInfo.vueloSalida})` : ''}${item.flightInfo.horaSalida ? ` - ${item.flightInfo.horaSalida}` : ''}` : '';
+  const extrasClienteList = obtenerListaExtras(item, lang);
 
   let bgStyle = `background-color: #1e3a8a;`;
   let badgeText = isEs ? 'Confirmación Oficial' : 'Official Confirmation';
@@ -305,6 +353,10 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
                 <td style="padding: 10px 0; font-size: 14px; color: #64748b; width: 40%;">${labelPax}</td>
                 <td style="padding: 10px 0; font-size: 14px; font-weight: 600; color: #1e293b; width: 60%; text-align: right;">${pasajeros}</td>
               </tr>
+              ${extrasClienteList.length > 0 ? `<tr style="border-bottom: 1px solid #f8fafc;">
+                <td style="padding: 10px 0; font-size: 14px; color: #047857; font-weight: 700; width: 40%; vertical-align: top;">${isEs ? 'Extras Incluidos:' : 'Requested Extras:'}</td>
+                <td style="padding: 10px 0; font-size: 14px; font-weight: 700; color: #047857; width: 60%; text-align: right;">${extrasClienteList.map(ex => `+ ${ex}`).join('<br/>')}</td>
+              </tr>` : ''}
               ${fechaServicio !== 'N/A' && fechaServicio ? `<tr style="border-bottom: 1px solid #f8fafc;">
                 <td style="padding: 10px 0; font-size: 14px; color: #64748b; width: 40%;">${labelFechaServicio}</td>
                 <td style="padding: 10px 0; font-size: 14px; font-weight: 600; color: #1e293b; width: 60%; text-align: right;">${fechaServicio}</td>
@@ -600,6 +652,7 @@ export default function CheckoutPage({ params }) {
     // FUSIÓN: Mapeamos los combos y les insertamos su vuelo específico
     let comboFinalConVuelos = (currentCombo || []).map((item, idx) => ({
       ...item,
+      extrasSolicitados: obtenerListaExtras(item, 'es'),
       flightInfo: currentVuelosData[idx] || item.flightInfo || {}
     }));
 
@@ -1045,6 +1098,15 @@ export default function CheckoutPage({ params }) {
                     <div className="pr-4">
                       <p className="font-bold text-slate-800 text-sm tracking-tight">{item.titulo}</p>
                       <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">{item.subtitulo}</p>
+                      {obtenerListaExtras(item, lang).length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {obtenerListaExtras(item, lang).map((ex, i) => (
+                            <span key={i} className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                              + {ex}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <p className="font-bold text-blue-600">${(item.precio || 0).toFixed(2)}</p>

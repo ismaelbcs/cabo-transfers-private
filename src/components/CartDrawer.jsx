@@ -86,10 +86,44 @@ export default function CartDrawer({ lang = 'es' }) {
                       <div className="flex-1 pl-2">
                         <h4 className="font-bold text-slate-900 leading-tight pr-8 tracking-tight">{item.titulo}</h4>
                         <p className="text-xs font-medium text-slate-500 mt-2">{item.subtitulo}</p>
-                        {item.config?.shoppingStop && (
-                          <p className="text-[10px] font-bold text-blue-600 mt-3 bg-blue-50 inline-block px-2.5 py-1 rounded border border-blue-100 tracking-widest uppercase">
-                            + Shopping Stop
-                          </p>
+                        {(item.config?.carSeat > 0 || item.config?.babySeat > 0 || item.config?.boosterSeat > 0 || item.config?.shoppingStop || item.config?.paradaCompras || item.config?.rosas || item.config?.vino || item.config?.vinoEspumoso || item.detalles?.extras?.rosas || item.detalles?.extras?.vino || item.detalles?.extras?.vinoEspumoso) && (
+                          <div className="flex flex-wrap gap-1.5 mt-3">
+                            {item.config?.carSeat > 0 && (
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
+                                + {item.config.carSeat}x Car Seat
+                              </span>
+                            )}
+                            {item.config?.babySeat > 0 && (
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
+                                + {item.config.babySeat}x Baby Seat
+                              </span>
+                            )}
+                            {item.config?.boosterSeat > 0 && (
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
+                                + {item.config.boosterSeat}x Booster Seat
+                              </span>
+                            )}
+                            {(item.config?.shoppingStop || item.config?.paradaCompras) && (
+                              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 uppercase tracking-wider">
+                                + {isEs ? 'Parada de Compras' : 'Shopping Stop'}
+                              </span>
+                            )}
+                            {(item.config?.rosas || item.detalles?.extras?.rosas) && (
+                              <span className="text-[10px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded border border-pink-200 uppercase tracking-wider">
+                                + 🌹 {isEs ? 'Rosas' : 'Roses'}
+                              </span>
+                            )}
+                            {(item.config?.vino || item.detalles?.extras?.vino) && (
+                              <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 uppercase tracking-wider">
+                                + 🍷 {isEs ? 'Vino' : 'Wine'}
+                              </span>
+                            )}
+                            {(item.config?.vinoEspumoso || item.detalles?.extras?.vinoEspumoso) && (
+                              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 uppercase tracking-wider">
+                                + 🥂 {isEs ? 'Vino Espumoso' : 'Sparkling Wine'}
+                              </span>
+                            )}
+                          </div>
                         )}
                         <div className="mt-4 flex items-center justify-between">
                           <p className="font-black text-slate-900 text-xl tracking-tighter">${item.precio?.toFixed(2)}</p>

@@ -76,7 +76,7 @@ export default function TransportBookingForm({ lang = 'es' }) {
       subtitulo: `${reserva.hotelId} | ${lang === 'es' ? 'Vehículo:' : 'Vehicle:'} ${reserva.vehiculo.toUpperCase()}`,
       precio: totalReal,
       tipoEspecial: 'transporte',
-      config: reserva
+      config: { ...reserva }
     });
 
     // 👇 REDIRIGE A LA PÁGINA DEL CARRITO (CART) PARA VER LOS TOURS EXTRAS
