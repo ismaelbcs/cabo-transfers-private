@@ -1,53 +1,24 @@
 @import "tailwindcss";
 
 /* ========================================================= */
-/* ✒️ FUENTES OFICIALES DE ULTRA-LUJO (MONTAGE & SANS PREMIUM) */
+/* ✒️ TIPOGRAFÍA GLOBAL (PLUS JAKARTA SANS & CORMORANT SERIF)*/
+/* Soporta 100% acentos en español (á, é, í, ó, ú, ñ) y $    */
+/* sin deformarse en ningún peso (300 a 900).                */
 /* ========================================================= */
-@font-face {
-  font-family: 'Spezia';
-  src: url('/fonts/SpeziaWeb-Regular.woff2') format('woff2');
-  font-weight: 300 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Spezia';
-  src: url('/fonts/SpeziaWeb-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Spezia';
-  src: url('/fonts/SpeziaWeb-SemiBold.woff2') format('woff2');
-  font-weight: 600 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'GaramondNova';
-  src: url('/fonts/GaramondNova.woff2') format('woff2');
-  font-weight: 300 400 500;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --font-spezia: 'Spezia', 'SpeziaWeb', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-garamond: 'GaramondNova', 'Garamond-Nova-Pro', Georgia, serif;
+  --font-spezia: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-garamond: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: 'Spezia', 'SpeziaWeb', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-spezia: 'Spezia', 'SpeziaWeb', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: 'GaramondNova', 'Garamond-Nova-Pro', Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-spezia: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,23 +31,24 @@
 html, body {
   max-width: 100vw;
   overflow-x: hidden;
+  font-family: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Spezia', 'SpeziaWeb', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-montage {
-  font-family: 'Spezia', 'SpeziaWeb', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   letter-spacing: -0.01em;
 }
 
 .font-montage-serif {
-  font-family: 'GaramondNova', 'Garamond-Nova-Pro', Georgia, serif;
+  font-family: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 }
 
 @keyframes gradient-x {

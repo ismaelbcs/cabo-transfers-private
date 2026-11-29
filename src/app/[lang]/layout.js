@@ -1,5 +1,6 @@
 // src/app/[lang]/layout.js
 import '../globals.css';
+import { Plus_Jakarta_Sans, Cormorant_Garamond } from 'next/font/google';
 import { dict } from '../../locales/dict';
 import { CartProvider } from '../../context/CartContext';
 import { BookingProvider } from '../../context/BookingContext';
@@ -11,6 +12,20 @@ import AuthAndPromoManager from '../../components/AuthAndPromoManager';
 import WhaleSharkCampaignBanner from '../../components/WhaleSharkCampaignBanner';
 import { Toaster } from 'sonner';
 import React, { use } from 'react';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
+  display: 'swap'
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-cormorant',
+  display: 'swap'
+});
 
 // 🔥 Metadatos base globales (sin canónicos forzados para permitir que cada página defina su propia URL)
 export async function generateMetadata({ params }) {
@@ -75,8 +90,8 @@ export default function RootLayout({ children, params }) {
   const t = dict[lang] || dict['en'];
 
   return (
-    <html lang={lang}>
-      <body className="bg-slate-50 text-slate-800 antialiased">
+    <html lang={lang} className={`${plusJakartaSans.variable} ${cormorantGaramond.variable}`}>
+      <body className={`${plusJakartaSans.className} bg-slate-50 text-slate-800 antialiased`}>
         <BookingProvider>
           <CartProvider t={t}>
 
