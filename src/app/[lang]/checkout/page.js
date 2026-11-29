@@ -38,6 +38,13 @@ const obtenerListaExtras = (item, lang = 'es') => {
   if (rosas) lista.push(isEs ? `🌹 Rosas (+$50 USD)` : `🌹 Roses (+$50 USD)`);
   if (vino) lista.push(isEs ? `🍷 Botella de Vino (+$70 USD)` : `🍷 Bottle of Wine (+$70 USD)`);
   if (vinoEspumoso) lista.push(isEs ? `🥂 Vino Espumoso (+$70 USD)` : `🥂 Sparkling Wine (+$70 USD)`);
+  if (cfg.tourId === 'tiburon_ballena') {
+    if (cfg.incluirTransporte) {
+      lista.push(isEs ? `🚐 Transporte Privado Redondo Incluido (Los Cabos ↔ La Paz)` : `🚐 Private Round-Trip Transportation Included (Los Cabos ↔ La Paz)`);
+    } else {
+      lista.push(isEs ? `📍 Sin Transporte Terrestre ($120 USD/pax - Punto de encuentro: Marina La Paz)` : `📍 Without Ground Transportation ($120 USD/pax - Meeting Point: La Paz Marina)`);
+    }
+  }
   return lista;
 };
 

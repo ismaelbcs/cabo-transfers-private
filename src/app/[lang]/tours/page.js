@@ -170,10 +170,10 @@ export default function ToursPage({ params }) {
       duration: { es: '2.5 horas', en: '2.5 hours' },
       title: { es: 'Nado con Tiburón Ballena', en: 'Whale Shark Swim' },
       desc: { 
-        es: 'Vive una de las experiencias más conmovedoras de la naturaleza nadando junto al gentil gigante del océano en La Paz.', 
-        en: 'Live one of nature\'s most moving experiences swimming alongside the gentle giant of the ocean in La Paz.' 
+        es: 'Nada junto al gentil gigante del océano en La Paz. $120 USD por persona (sin transporte, 1 a 1,000 pax) o disponible con transporte privado desde Los Cabos.', 
+        en: 'Swim alongside the gentle giant of the ocean in La Paz. $120 USD per person (without transport, 1 to 1,000 guests) or upgrade with private Cabo transport.' 
       },
-      price: 330
+      price: 120
     },
     {
       id: 'isla_espiritu_santo',

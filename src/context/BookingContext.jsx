@@ -43,7 +43,7 @@ export function BookingProvider({ children }) {
     }
     return {
       tourId: '', hotelId: '', zonaId: null, pasajeros: 1, fechaLlegada: '', fechaSalida: '',
-      carSeat: 0, babySeat: 0, boosterSeat: 0, shoppingStop: false,
+      carSeat: 0, babySeat: 0, boosterSeat: 0, shoppingStop: false, incluirTransporte: false,
       participantes: [{ nombre: '', edad: '' }], comentarios: ''
     };
   });
@@ -129,10 +129,12 @@ export function BookingProvider({ children }) {
     };
   }, [appliedPromo]);
 
-  // EFECTO MÁGICO: Ajusta inputs de pasajeros en tours dinámicamente
+  // EFECTO MÁGICO: Ajusta inputs de pasajeros en tours dinámicamente (máximo 15 filas individuales para soportar grupos de hasta 1,000 personas sin congelar la pantalla)
   useEffect(() => {
-    const actuales = [...reserva.participantes];
-    const diferencia = reserva.pasajeros - actuales.length;
+    const numPax = Math.max(1, Number(reserva.pasajeros) || 1);
+    const targetFilas = Math.min(numPax, 15);
+    const actuales = [...(reserva.participantes || [{ nombre: '', edad: '' }])];
+    const diferencia = targetFilas - actuales.length;
     if (diferencia > 0) {
       for (let i = 0; i < diferencia; i++) actuales.push({ nombre: '', edad: '' });
     } else if (diferencia < 0) {

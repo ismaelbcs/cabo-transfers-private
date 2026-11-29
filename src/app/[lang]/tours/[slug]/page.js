@@ -1,135 +1,760 @@
 // src/app/[lang]/tours/[slug]/page.js
 'use client';
 
-// 1. IMPORTAMOS 'use' AQUÍ
-import { use } from 'react';
-import Link from 'next/link'; 
+import React, { use, useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle, ChevronRight } from 'lucide-react';
+import {
+  CheckCircle,
+  ChevronRight,
+  Clock,
+  Users,
+  Calendar,
+  MapPin,
+  ShieldCheck,
+  AlertCircle,
+  Check,
+  Image as ImageIcon,
+  Car
+} from 'lucide-react';
 
 import { useBooking } from '../../../../context/BookingContext';
+import { useCart } from '../../../../context/CartContext';
 import { toursData, toursLandingPages } from '../../../../data/seoData';
 import TourGuideSEO from '../../../../components/TourGuideSEO';
 
 export default function TourLandingPage({ params }) {
-  // 2. DESENVOLVEMOS LOS PARÁMETROS (El arreglo para Next.js 15)
   const resolvedParams = use(params);
   const lang = resolvedParams.lang || 'en';
   const slug = resolvedParams.slug;
+  const isEs = lang === 'es';
 
   const router = useRouter();
-  const { setReserva, setServicioSeleccionado, setImagenTourDestacada, setPaso } = useBooking();
+  const { reserva, setReserva, setServicioSeleccionado, setImagenTourDestacada, setPaso } = useBooking();
+  const { agregarAlCombo } = useCart();
 
-  // Resolución síncrona en SSR para que Googlebot reciba el HTML completo sin depender de useEffect
-  const tourSEO = toursLandingPages.find(t => t.slug === slug);
-  const tourDB = toursData.find(t => t.slug === slug);
+  const tourSEO = toursLandingPages.find((t) => t.slug === slug);
+  const tourDB = toursData.find((t) => t.slug === slug);
+
+  const isWhaleShark = slug === 'swim-with-whale-sharks-la-paz-cabo' || tourDB?.id === 'tiburon_ballena';
+
+  // Estados locales del cotizador directo en la página del tour
+  const [incluirTransporte, setIncluirTransporte] = useState(Boolean(reserva?.incluirTransporte));
+  const [pasajeros, setPasajeros] = useState(
+    isWhaleShark ? (reserva?.incluirTransporte ? Math.max(2, Number(reserva?.pasajeros) || 2) : Math.max(1, Number(reserva?.pasajeros) || 1)) : (tourDB?.minPax || 2)
+  );
+  const [fechaTour, setFechaTour] = useState(reserva?.fechaLlegada || '');
+  const [nombreTitular, setNombreTitular] = useState(reserva?.participantes?.[0]?.nombre || '');
+  const [niñosCount, setNiñosCount] = useState(0);
+  const [hotelRecogida, setHotelRecogida] = useState(reserva?.comentarios || '');
+  const [fotoActiva, setFotoActiva] = useState(0);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (isWhaleShark && reserva?.incluirTransporte !== undefined) {
+      setIncluirTransporte(Boolean(reserva.incluirTransporte));
+      if (reserva.incluirTransporte && pasajeros < 2) {
+        setPasajeros(2);
+      }
+    }
+  }, [reserva?.incluirTransporte, isWhaleShark]);
+
+  const minPaxActual = isWhaleShark ? (incluirTransporte ? 2 : 1) : (tourDB?.minPax || 2);
+  const maxPaxActual = isWhaleShark ? 1000 : 20;
+
+  const handleToggleTransporte = (checked) => {
+    setIncluirTransporte(checked);
+    setErrorMsg('');
+    if (checked && (Number(pasajeros) || 1) < 2) {
+      setPasajeros(2);
+    }
+    setReserva((prev) => ({
+      ...prev,
+      incluirTransporte: checked,
+      pasajeros: checked ? Math.max(2, Number(pasajeros) || 2) : Math.max(1, Number(pasajeros) || 1)
+    }));
+  };
+
+  const handlePaxChange = (val) => {
+    setErrorMsg('');
+    if (val === '') {
+      setPasajeros('');
+      return;
+    }
+    const num = Math.min(maxPaxActual, Math.max(1, parseInt(val, 10) || 1));
+    setPasajeros(num);
+    if (niñosCount > num) {
+      setNiñosCount(num);
+    }
+  };
+
+  // Cálculo de tarifa unitaria y total
+  const calculoTarifa = useMemo(() => {
+    const numPax = Math.max(0, Number(pasajeros) || 0);
+    if (!tourDB || numPax === 0) {
+      return { total: 0, precioPorAdulto: 120, precioPorNino: 120 };
+    }
+
+    if (isWhaleShark) {
+      if (!incluirTransporte) {
+        // SIN TRANSPORTE: Adulto y Niño $120 USD por persona (1 a 1,000 personas)
+        return {
+          total: numPax * 120,
+          precioPorAdulto: 120,
+          precioPorNino: 120
+        };
+      } else {
+        // CON TRANSPORTE INCLUIDO: Precios actuales con transporte (2 a 1,000 personas)
+        let tarifaAdulto = 330;
+        if (numPax === 3) tarifaAdulto = 310;
+        else if (numPax === 4) tarifaAdulto = 290;
+        else if (numPax === 5) tarifaAdulto = 270;
+        else if (numPax === 6) tarifaAdulto = 250;
+        else if (numPax >= 7) tarifaAdulto = 220;
+
+        const tarifaNino = Math.min(300, tarifaAdulto);
+        const ninosValidos = Math.min(numPax, Math.max(0, Number(niñosCount) || 0));
+        const adultosValidos = Math.max(0, numPax - ninosValidos);
+        const total = adultosValidos * tarifaAdulto + ninosValidos * tarifaNino;
+
+        return {
+          total,
+          precioPorAdulto: tarifaAdulto,
+          precioPorNino: tarifaNino
+        };
+      }
+    }
+
+    const baseRate = Number(tourDB.precioPx || tourSEO?.precio || 120);
+    return {
+      total: numPax * baseRate,
+      precioPorAdulto: baseRate,
+      precioPorNino: Number(tourDB.precioNino || baseRate)
+    };
+  }, [pasajeros, niñosCount, incluirTransporte, isWhaleShark, tourDB, tourSEO]);
 
   if (!tourSEO || !tourDB) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6 text-center">
         <h1 className="text-3xl font-bold text-slate-900 mb-4">
-          {lang === 'es' ? 'Tour no encontrado' : 'Tour not found'}
+          {isEs ? 'Tour no encontrado' : 'Tour not found'}
         </h1>
         <Link href={`/${lang}/tours`} className="text-blue-600 font-bold hover:underline">
-          {lang === 'es' ? 'Ver catálogo de tours' : 'Browse all tours'}
+          {isEs ? 'Ver catálogo de tours' : 'Browse all tours'}
         </Link>
       </div>
     );
   }
 
+  const galeriaFotos = tourDB.galeria && tourDB.galeria.length > 0
+    ? tourDB.galeria
+    : [tourSEO.imageUrl || `/${tourDB.imagenUrl}`];
+
+  const handleDirectBook = () => {
+    const numPax = Number(pasajeros) || 0;
+    if (numPax < minPaxActual) {
+      setErrorMsg(
+        isEs
+          ? `Para esta modalidad el mínimo es de ${minPaxActual} personas.`
+          : `A minimum of ${minPaxActual} guests is required for this option.`
+      );
+      return;
+    }
+    if (!fechaTour) {
+      setErrorMsg(
+        isEs ? 'Por favor selecciona la fecha de tu actividad.' : 'Please select your preferred tour date.'
+      );
+      return;
+    }
+
+    const modalidadTexto = isWhaleShark
+      ? incluirTransporte
+        ? isEs
+          ? 'Con Transporte Privado Redondo Incluido'
+          : 'With Private Round-Trip Transportation Included'
+        : isEs
+          ? 'Sin Transporte ($120 USD/persona · Llegada directa en La Paz)'
+          : 'Without Transportation ($120 USD/person · Direct arrival in La Paz)'
+      : '';
+
+    const nuevaConfig = {
+      ...reserva,
+      tourId: tourDB.id,
+      pasajeros: numPax,
+      fechaLlegada: fechaTour,
+      incluirTransporte: isWhaleShark ? incluirTransporte : true,
+      comentarios: hotelRecogida || (isWhaleShark && !incluirTransporte ? 'Llegada directa en La Paz (Sin transporte)' : ''),
+      participantes: [{ nombre: nombreTitular || (isEs ? 'Grupo Confirmado' : 'Confirmed Group'), edad: '30' }]
+    };
+
+    setReserva(nuevaConfig);
+    setServicioSeleccionado('tours');
+    setImagenTourDestacada(tourDB.imagenUrl || tourDB.imageUrl);
+
+    agregarAlCombo({
+      id: `tour-${Date.now()}`,
+      servicio: 'tours',
+      tipoEspecial: 'tour',
+      titulo: tourDB.nombre[lang] || tourSEO.nombre,
+      subtitulo: `Pax: ${numPax} | ${isEs ? 'Fecha' : 'Date'}: ${fechaTour}${modalidadTexto ? ` | ${modalidadTexto}` : ''}`,
+      precio: calculoTarifa.total,
+      config: nuevaConfig
+    });
+
+    router.push(`/${lang}/cart`);
+  };
+
+  // Structured Data JSON-LD para posicionamiento SEO en EE.UU., Canadá y México
+  const jsonLd = isWhaleShark
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': ['TouristTrip', 'Product'],
+            name: isEs
+              ? 'Nado con Tiburón Ballena en La Paz y Los Cabos (Temporada Oficial)'
+              : 'Swim with Whale Sharks in La Paz & Cabo San Lucas (Official Season)',
+            description: isEs
+              ? 'Excursión oficial de snorkel y nado con el Tiburón Ballena en la Bahía de La Paz, Baja California Sur. Disponible desde $120 USD por persona (adultos y niños, 1 a 1,000 pasajeros sin transporte) o con transporte privado redondo desde Los Cabos.'
+              : 'Official Whale Shark swimming and snorkeling expedition in La Paz Bay, Baja California Sur. Available from $120 USD per person (adult & child, 1 to 1,000 guests without transportation) or with private round-trip transportation from Los Cabos.',
+            image: [
+              'https://www.caboprivateairporttransfers.com/swimming-whale-shark-la-paz.webp',
+              'https://www.caboprivateairporttransfers.com/whale-shark-snorkeling-tour-baja.webp',
+              'https://www.caboprivateairporttransfers.com/whale-shark-tour-la-paz.webp'
+            ],
+            brand: {
+              '@type': 'Brand',
+              name: 'Ballard Tours Los Cabos'
+            },
+            offers: [
+              {
+                '@type': 'Offer',
+                name: isEs
+                  ? 'Nado con Tiburón Ballena en La Paz (Sin Transporte · 1 a 1,000 Personas)'
+                  : 'Whale Shark Swim in La Paz (Without Transportation · 1 to 1,000 Guests)',
+                price: '120.00',
+                priceCurrency: 'USD',
+                availability: 'https://schema.org/InStock',
+                url: `https://www.caboprivateairporttransfers.com/${lang}/tours/${slug}`,
+                eligibleQuantity: {
+                  '@type': 'QuantitativeValue',
+                  minValue: 1,
+                  maxValue: 1000
+                }
+              },
+              {
+                '@type': 'Offer',
+                name: isEs
+                  ? 'Nado con Tiburón Ballena + Transporte Privado Redondo desde Los Cabos (2 a 1,000 Personas)'
+                  : 'Whale Shark Swim + Private Round-Trip Transportation from Los Cabos (2 to 1,000 Guests)',
+                price: '220.00',
+                priceCurrency: 'USD',
+                availability: 'https://schema.org/InStock',
+                url: `https://www.caboprivateairporttransfers.com/${lang}/tours/${slug}`,
+                eligibleQuantity: {
+                  '@type': 'QuantitativeValue',
+                  minValue: 2,
+                  maxValue: 1000
+                }
+              }
+            ],
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: '4.9',
+              reviewCount: '318',
+              bestRating: '5'
+            }
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: isEs
+                  ? '¿Cuál es el precio del nado con Tiburón Ballena en La Paz?'
+                  : 'How much does it cost to swim with Whale Sharks in La Paz?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: isEs
+                    ? 'El precio sin transporte terrestre es de $120 USD por persona (misma tarifa para adulto y niño, pudiendo reservar desde 1 hasta 1,000 personas llegando directamente al punto de salida en La Paz). Si deseas incluir transporte privado redondo desde tu hotel en Los Cabos, se requiere un mínimo de 2 personas.'
+                    : 'The rate without ground transportation is $120 USD per person (same rate for both adults and children, available for 1 up to 1,000 guests meeting directly in La Paz). If you choose to include private round-trip transportation from your Los Cabos resort, a minimum of 2 guests is required.'
+                }
+              },
+              {
+                '@type': 'Question',
+                name: isEs
+                  ? '¿Cuándo es la temporada oficial del Tiburón Ballena en La Paz y Los Cabos?'
+                  : 'When is Whale Shark season in La Paz and Los Cabos?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: isEs
+                    ? 'La temporada oficial autorizada por CONANP en la Bahía de La Paz va de octubre a abril, con avistamientos diarios garantizados en las aguas tranquilas del Mar de Cortés.'
+                    : 'The official season regulated by CONANP in La Paz Bay runs from October through April, offering calm Sea of Cortez waters and daily regulated sightings.'
+                }
+              }
+            ]
+          }
+        ]
+      }
+    : null;
+
   return (
     <div className="animate-fade-in bg-white pb-20 text-slate-700 min-h-screen">
-      
-      {/* HEADER MAJESTUOSO (Hero Image) */}
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+
+      {/* HEADER HERO */}
       <header className="relative bg-slate-900 text-white py-28 md:py-36 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src={tourSEO.imageUrl || `/${tourDB.imagenUrl}`}
-            alt={tourSEO.nombre}
-            className="w-full h-full object-cover opacity-60"
+            src={galeriaFotos[fotoActiva] || tourSEO.imageUrl || `/${tourDB.imagenUrl}`}
+            alt={tourDB.nombre?.[lang] || tourSEO.nombre}
+            className="w-full h-full object-cover opacity-65 transition-all duration-700"
           />
         </div>
-        <div className="absolute inset-0 bg-blue-950/60 z-10"></div>
-        <div className="relative max-w-4xl mx-auto z-20 mt-10">
-          <span className="inline-block bg-blue-600/80 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest border border-blue-400/30">
-            {tourSEO.tipo || 'Premium Tour'}
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-blue-950/55 to-slate-950/80 z-10"></div>
+
+        <div className="relative max-w-4xl mx-auto z-20 mt-8">
+          <span className="inline-block bg-white/15 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full mb-4 uppercase tracking-widest border border-white/25">
+            {isWhaleShark
+              ? isEs
+                ? 'Temporada Oficial · Santuario Bahía de La Paz'
+                : 'Official Season · La Paz Bay Marine Sanctuary'
+              : tourSEO.tipo || 'Premium Tour'}
           </span>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 tracking-tight leading-tight drop-shadow-xl text-white">
-            {tourSEO.nombre}
+            {isWhaleShark
+              ? isEs
+                ? 'Nado con Tiburón Ballena en La Paz y Los Cabos'
+                : 'Swim with Whale Sharks in La Paz & Cabo San Lucas'
+              : tourDB.nombre?.[lang] || tourSEO.nombre}
           </h1>
-          <p className="text-lg md:text-xl text-blue-50 max-w-2xl mx-auto font-medium drop-shadow-md">
-            {tourSEO.desc}
+          <p className="text-lg md:text-xl text-slate-100 max-w-3xl mx-auto font-medium drop-shadow-md leading-relaxed">
+            {isWhaleShark
+              ? isEs
+                ? 'Nada junto al pez más grande del océano en el Mar de Cortés. Tarifa oficial de $120 USD por persona (adultos y niños, desde 1 hasta 1,000 personas sin transporte) o paquete VIP con transporte privado redondo desde tu hotel en Los Cabos.'
+                : 'Swim alongside the largest fish in the ocean in the Sea of Cortez. Book at $120 USD per person (adults & kids, from 1 up to 1,000 guests without transportation) or upgrade to our all-inclusive package with private round-trip transportation from your Los Cabos resort.'
+              : tourSEO.desc}
           </p>
         </div>
       </header>
 
-      {/* CONTENIDO PRINCIPAL Y WIDGET DE CONVERSIÓN */}
-      <main className="max-w-6xl mx-auto px-4 py-16 grid grid-cols-1 lg:grid-cols-3 gap-12 relative">
-        
-        {/* Columna Izquierda: Detalles del Tour */}
-        <div className="lg:col-span-2 space-y-8 text-lg leading-relaxed text-slate-600">
-          <h2 className="text-3xl font-black text-slate-900 border-b border-slate-100 pb-4">Tour Overview</h2>
-          <p>{tourSEO.detalle}</p>
-
-          <div className="bg-slate-50 p-8 rounded-[2rem] border border-slate-100 mt-12">
-            <h3 className="text-xl font-bold text-slate-900 mb-6">Why Book This Experience With Us?</h3>
-            <ul className="space-y-4 text-base">
-              <li className="flex items-start gap-3">
-                <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={20} /> 
-                <span><strong className="text-slate-800">Private & VIP Focus:</strong> Avoid massive, crowded buses. We focus on small groups and personalized attention.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={20} /> 
-                <span><strong className="text-slate-800">Certified Guides:</strong> Bilingual experts who prioritize your safety and deliver unmatched local knowledge.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="text-green-500 shrink-0 mt-0.5" size={20} /> 
-                <span><strong className="text-slate-800">Round-Trip Transportation:</strong> Hotel pick-up and drop-off included to the activity location.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Columna Derecha: WIDGET DE RESERVA FLOTANTE */}
-        <div className="lg:col-span-1">
-          <div className="bg-white border-2 border-blue-900 p-8 rounded-[2rem] shadow-2xl sticky top-28">
-            <h3 className="text-2xl font-black text-slate-900 mb-2">Reserve Your Spot</h3>
-            <p className="text-slate-500 mb-8 text-sm">High demand for 2026 season. Secure your date now.</p>
-
-            <div className="bg-blue-50 p-5 rounded-2xl border border-blue-100 flex justify-between items-center mb-8">
-              <span className="font-bold text-blue-900">Starting at</span>
-              <span className="font-black text-blue-900 text-3xl">${tourSEO.precio} <span className="text-sm font-bold text-blue-700">USD</span></span>
+      {/* CONTENIDO PRINCIPAL Y COTIZADOR DIRECTO */}
+      <main className="max-w-7xl mx-auto px-4 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 relative">
+        {/* Columna Izquierda: Galería, Detalles e Inclusiones */}
+        <div className="lg:col-span-7 space-y-10 text-base leading-relaxed text-slate-600">
+          {/* GALERÍA DE FOTOS REALES DE LA ACTIVIDAD */}
+          <div className="space-y-3">
+            <div className="relative aspect-[16/10] w-full rounded-[2rem] overflow-hidden bg-slate-100 border border-slate-200 shadow-sm">
+              <img
+                src={galeriaFotos[fotoActiva]}
+                alt={`${tourDB.nombre?.[lang] || tourSEO.nombre} - Foto ${fotoActiva + 1}`}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute bottom-4 left-4 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-bold px-3.5 py-1.5 rounded-full flex items-center gap-2">
+                <ImageIcon size={14} />
+                <span>
+                  {isEs ? 'Fotografía real de la actividad' : 'Official activity photo'} ({fotoActiva + 1} / {galeriaFotos.length})
+                </span>
+              </div>
             </div>
 
-            <button
-              onClick={() => {
-                setServicioSeleccionado('tours');
-                setReserva(prev => ({ 
-                  ...prev, 
-                  tourId: tourDB.id, 
-                  pasajeros: Math.max(prev.pasajeros || 1, tourDB.minPax), 
-                  shoppingStop: false 
-                }));
-                setImagenTourDestacada(tourDB.imagenUrl || tourDB.imageUrl);
-                setPaso(2);
-                router.push(`/${lang}`); // Nos aseguramos de regresar a la Home manteniendo el idioma
-              }}
-              className="w-full bg-blue-900 hover:bg-blue-800 text-white font-black py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-blue-900/20 uppercase tracking-wide active:scale-95"
-            >
-              Book This Tour <ChevronRight size={20} />
-            </button>
+            {galeriaFotos.length > 1 && (
+              <div className="grid grid-cols-3 gap-3">
+                {galeriaFotos.map((imgSrc, idx) => (
+                  <button
+                    key={imgSrc}
+                    type="button"
+                    onClick={() => setFotoActiva(idx)}
+                    className={`relative aspect-[16/10] rounded-2xl overflow-hidden border-2 transition-all ${
+                      fotoActiva === idx
+                        ? 'border-slate-900 shadow-md scale-[1.01]'
+                        : 'border-slate-200 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={imgSrc} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-            <p className="text-center text-xs text-slate-400 mt-5 font-bold flex justify-center items-center gap-1 uppercase tracking-wider">
-              <CheckCircle size={14} className="text-green-500" /> Instant Confirmation
+          {/* RESUMEN Y MODALIDADES */}
+          <div>
+            <h2 className="text-3xl font-black text-slate-900 border-b border-slate-100 pb-4 mb-4 tracking-tight">
+              {isEs ? 'Descripción de la Experiencia' : 'Tour Overview'}
+            </h2>
+            <p className="text-slate-600 text-lg leading-relaxed mb-4">
+              {tourDB.descripcion?.[lang] || tourSEO.detalle}
             </p>
+
+            {isWhaleShark && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div
+                  onClick={() => handleToggleTransporte(false)}
+                  className={`cursor-pointer rounded-2xl p-5 border-2 transition-all ${
+                    !incluirTransporte
+                      ? 'border-slate-900 bg-slate-50 shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <span className="inline-block text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white px-2.5 py-1 rounded-full mb-2">
+                    {isEs ? 'Opción 1 · Sin Transporte' : 'Option 1 · Without Transport'}
+                  </span>
+                  <h3 className="text-xl font-black text-slate-900">
+                    $120 USD <span className="text-xs font-bold text-slate-500">/ {isEs ? 'persona' : 'person'}</span>
+                  </h3>
+                  <p className="text-xs font-bold text-slate-700 mt-1">
+                    {isEs
+                      ? 'Adulto y Niño mismo precio · Reserva desde 1 hasta 1,000 personas'
+                      : 'Adult & Child same rate · Book from 1 up to 1,000 guests'}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                    {isEs
+                      ? 'Ideal si ya te encuentras en La Paz o viajas en auto propio. Nos vemos directamente en el muelle de La Paz. Incluye barco autorizado, guía biólogo, equipo de snorkel, neopreno y permisos.'
+                      : 'Ideal if you are staying in La Paz or driving yourself. Meet directly at the La Paz Marina pier. Includes authorized boat, certified marine guide, snorkel gear, wetsuit, and sanctuary permits.'}
+                  </p>
+                </div>
+
+                <div
+                  onClick={() => handleToggleTransporte(true)}
+                  className={`cursor-pointer rounded-2xl p-5 border-2 transition-all ${
+                    incluirTransporte
+                      ? 'border-slate-900 bg-slate-50 shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <span className="inline-block text-[10px] font-black uppercase tracking-widest bg-blue-900 text-white px-2.5 py-1 rounded-full mb-2">
+                    {isEs ? 'Opción 2 · Con Transporte Privado' : 'Option 2 · With Private Transport'}
+                  </span>
+                  <h3 className="text-xl font-black text-slate-900">
+                    {isEs ? 'Desde $220 – $330 USD' : 'From $220 – $330 USD'}{' '}
+                    <span className="text-xs font-bold text-slate-500">/ {isEs ? 'persona' : 'person'}</span>
+                  </h3>
+                  <p className="text-xs font-bold text-slate-700 mt-1">
+                    {isEs
+                      ? 'Obligatorio mínimo 2 personas · Hasta 1,000 personas'
+                      : 'Mandatory minimum 2 guests · Up to 1,000 guests'}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                    {isEs
+                      ? 'Incluye vehículo privado de lujo ida y vuelta desde tu hotel o villa en Cabo San Lucas, Corredor o San José del Cabo, desayuno, aguas, cervezas y toda la actividad marina en La Paz.'
+                      : 'Includes round-trip private luxury SUV/Van pickup from your resort or villa in Cabo San Lucas, Tourist Corridor, or San Jose del Cabo, breakfast, drinks onboard, and the full La Paz marine tour.'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* QUÉ INCLUYE Y REQUISITOS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6">
+              <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2 text-lg">
+                <CheckCircle size={18} className="text-blue-900" />
+                {isEs ? '¿Qué incluye la actividad?' : 'What’s Included'}
+              </h3>
+              <ul className="space-y-2.5 text-sm text-slate-700">
+                {(tourDB.incluye?.[lang] || []).map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <Check size={16} className="text-blue-900 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6">
+              <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2 text-lg">
+                <AlertCircle size={18} className="text-slate-700" />
+                {isEs ? 'Requisitos y Recomendaciones' : 'Requirements & Tips'}
+              </h3>
+              <ul className="space-y-2.5 text-sm text-slate-700">
+                {(tourDB.requisitos?.[lang] || []).map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="font-bold text-slate-900">•</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+                {(tourDB.recomendaciones?.[lang] || []).map((item, idx) => (
+                  <li key={`rec-${idx}`} className="flex items-start gap-2.5 text-slate-600">
+                    <span className="font-bold text-slate-400">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
-        
+
+        {/* Columna Derecha: COTIZADOR Y RESERVA DIRECTA */}
+        <div id="reservar" className="lg:col-span-5 scroll-mt-28">
+          <div className="bg-white border border-slate-200/90 p-6 sm:p-8 rounded-[2rem] shadow-[0_15px_50px_rgba(15,23,42,0.08)] sticky top-28">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-blue-900 block">
+                  {isEs ? 'Reservación Directa' : 'Instant Online Booking'}
+                </span>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {isEs ? 'Reserva tu Lugar' : 'Reserve Your Spot'}
+                </h3>
+              </div>
+              <img src="/pago-tarjetas.png" alt="Payment Methods" className="h-6 w-auto object-contain" />
+            </div>
+
+            {/* CAJA DE TARIFA Y AVISO DE TRANSPORTE */}
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 mb-5">
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                    {isWhaleShark
+                      ? incluirTransporte
+                        ? isEs
+                          ? 'Tarifa Con Transporte Incluido'
+                          : 'Rate With Transportation Included'
+                        : isEs
+                          ? 'Tarifa Adulto y Niño (Sin Transporte)'
+                          : 'Adult & Child Rate (No Transport)'
+                      : isEs
+                        ? 'Tarifa por persona'
+                        : 'Price per person'}
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">
+                    {isWhaleShark
+                      ? incluirTransporte
+                        ? isEs
+                          ? 'Obligatorio mínimo 2 personas (hasta 1,000)'
+                          : 'Mandatory minimum 2 guests (up to 1,000)'
+                        : isEs
+                          ? 'Reserva desde 1 hasta 1,000 personas'
+                          : 'Book from 1 up to 1,000 guests'
+                      : ''}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="font-black text-slate-900 text-3xl tracking-tight">
+                    ${calculoTarifa.precioPorAdulto}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500 ml-1">USD</span>
+                </div>
+              </div>
+
+              {isWhaleShark && !incluirTransporte && (
+                <p className="mt-2.5 pt-2.5 border-t border-slate-200 text-[11px] text-slate-500 font-medium leading-snug">
+                  {isEs
+                    ? '* Aviso: Los precios de $120 USD por persona (adulto y niño) no incluyen transporte terrestre. Punto de encuentro directo en la Marina / Malecón de La Paz.'
+                    : '* Note: The $120 USD per person rate (adult & child) does not include ground transportation. Direct check-in at the La Paz Marina / Boardwalk.'}
+                </p>
+              )}
+            </div>
+
+            {/* OPCIÓN DE INCLUIR TRANSPORTE (SOLO EN TIBURÓN BALLENA) */}
+            {isWhaleShark && (
+              <div className="mb-5">
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                    incluirTransporte
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-md'
+                      : 'border-slate-200 bg-white hover:border-slate-300 text-slate-900'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={incluirTransporte}
+                    onChange={(e) => handleToggleTransporte(e.target.checked)}
+                    className="w-4 h-4 mt-0.5 accent-white rounded"
+                  />
+                  <div className="flex-1 text-xs">
+                    <span className="font-bold block text-sm flex items-center gap-1.5">
+                      <Car size={16} />
+                      {isEs
+                        ? 'Incluir Transporte Privado Redondo desde Los Cabos'
+                        : 'Include Private Round-Trip Transportation from Los Cabos'}
+                    </span>
+                    <span className={`block mt-1 leading-relaxed ${incluirTransporte ? 'text-slate-300' : 'text-slate-500'}`}>
+                      {isEs
+                        ? 'Activa esta opción si deseas que pasemos por ti a tu hotel en Cabo San Lucas o San José del Cabo (obligatorio mínimo 2 personas, hasta 1,000 personas; incluye desayuno y bebidas).'
+                        : 'Check this option for private round-trip hotel pickup from Cabo San Lucas or San Jose del Cabo (mandatory minimum 2 guests, up to 1,000 guests; includes breakfast & drinks).'}
+                    </span>
+                  </div>
+                </label>
+              </div>
+            )}
+
+            {/* FORMULARIO DE RESERVA DIRECTA */}
+            <div className="space-y-4">
+              {/* Fecha */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  {isEs ? 'Fecha de la Actividad *' : 'Activity Date *'}
+                </label>
+                <div className="relative">
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+                  <input
+                    type="date"
+                    value={fechaTour}
+                    onChange={(e) => {
+                      setFechaTour(e.target.value);
+                      setErrorMsg('');
+                    }}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Número de Personas (1 a 1000 sin transporte / 2 a 1000 con transporte) */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    {isEs ? 'Número de Personas' : 'Number of Guests'}
+                  </label>
+                  <span className="text-[11px] font-bold text-slate-500">
+                    {isEs
+                      ? `Mínimo ${minPaxActual} · Hasta ${maxPaxActual.toLocaleString()}`
+                      : `Min ${minPaxActual} · Up to ${maxPaxActual.toLocaleString()}`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePaxChange(Math.max(minPaxActual, (Number(pasajeros) || minPaxActual) - 1))}
+                    className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-lg flex items-center justify-center transition"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min={minPaxActual}
+                    max={maxPaxActual}
+                    value={pasajeros}
+                    onChange={(e) => handlePaxChange(e.target.value)}
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-center font-black text-base text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handlePaxChange(Math.min(maxPaxActual, (Number(pasajeros) || minPaxActual) + 1))}
+                    className="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-lg flex items-center justify-center transition"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Si incluye transporte, selector opcional de niños (4 a 8 años) para aplicar tarifa niño con transporte */}
+              {isWhaleShark && incluirTransporte && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                    {isEs
+                      ? '¿Cuántos son niños de 4 a 8 años? (Opcional)'
+                      : 'How many children ages 4–8? (Optional)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={Number(pasajeros) || 0}
+                    value={niñosCount}
+                    onChange={(e) =>
+                      setNiñosCount(
+                        Math.min(Number(pasajeros) || 0, Math.max(0, parseInt(e.target.value, 10) || 0))
+                      )
+                    }
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                </div>
+              )}
+
+              {/* Nombre del titular */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  {isEs ? 'Nombre del Titular de la Reserva' : 'Lead Traveler Full Name'}
+                </label>
+                <input
+                  type="text"
+                  placeholder={isEs ? 'Ej. Juan Pérez / John Smith' : 'E.g. John Smith'}
+                  value={nombreTitular}
+                  onChange={(e) => setNombreTitular(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
+                />
+              </div>
+
+              {/* Hotel de recogida si eligió Con Transporte */}
+              {(!isWhaleShark || incluirTransporte) && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                    {isEs ? 'Hotel o Villa de Recogida en Los Cabos' : 'Pickup Hotel or Villa in Los Cabos'}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={
+                      isEs
+                        ? 'Nombre de tu hotel, resort o Airbnb...'
+                        : 'Your hotel, resort, or Airbnb name...'
+                    }
+                    value={hotelRecogida}
+                    onChange={(e) => setHotelRecogida(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                </div>
+              )}
+
+              {errorMsg && (
+                <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded-xl">
+                  {errorMsg}
+                </div>
+              )}
+
+              {/* TOTAL ESTIMADO */}
+              <div className="pt-4 border-t border-slate-100 flex items-end justify-between">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    {isEs ? 'Total a Pagar' : 'Total Price'}
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">
+                    {Number(pasajeros) || 0} {isEs ? 'personas' : 'guests'} ·{' '}
+                    {isWhaleShark
+                      ? incluirTransporte
+                        ? isEs
+                          ? 'Con transporte'
+                          : 'With transport'
+                        : isEs
+                          ? 'Sin transporte'
+                          : 'Without transport'
+                      : isEs
+                        ? 'Impuestos incl.'
+                        : 'Taxes incl.'}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-3xl font-black text-slate-900 tracking-tighter">
+                    ${calculoTarifa.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500 ml-1">USD</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDirectBook}
+                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg uppercase tracking-wide text-sm active:scale-[0.99]"
+              >
+                <span>{isEs ? 'Reservar Ahora' : 'Book This Tour Now'}</span>
+                <ChevronRight size={18} />
+              </button>
+
+              <p className="text-center text-xs text-slate-400 mt-3 font-bold flex justify-center items-center gap-1.5 uppercase tracking-wider">
+                <CheckCircle size={14} className="text-emerald-600" />
+                {isEs ? 'Confirmación Inmediata · Pago Seguro' : 'Instant Confirmation · Secure Checkout'}
+              </p>
+            </div>
+          </div>
+        </div>
       </main>
 
-      {/* GUÍAS DE TEXTO EXCLUSIVAS (Renderizadas desde el componente) */}
-      <TourGuideSEO slug={slug} />
-
+      {/* GUÍA SEO EXTENSA BILINGÜE (EE.UU., CANADÁ Y MÉXICO) */}
+      <TourGuideSEO slug={slug} lang={lang} />
     </div>
   );
 }

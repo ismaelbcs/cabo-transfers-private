@@ -626,13 +626,13 @@ export const toursLandingPages = [
   },
   {
     slug: 'swim-with-whale-sharks-la-paz-cabo',
-    nombre: 'Whale Shark Encounter',
-    tipo: 'Wildlife Snorkeling',
-    precio: '210',
+    nombre: 'Whale Shark Encounter & Snorkeling in La Paz',
+    tipo: 'Wildlife Snorkeling · Official Season',
+    precio: '120',
     // 👇 AGREGA EL SLASH INICIAL AQUI 👇
-    imageUrl: '/whale-shark-tour-la-paz.webp', // Asegúrate de que el nombre sea el mismo que en tu carpeta public
-    desc: 'Swim alongside the gentle giants of the ocean in La Paz. A once-in-a-lifetime ecological adventure.',
-    detalle: 'Experience the magic of swimming beside the largest fish in the sea.'
+    imageUrl: '/swimming-whale-shark-la-paz.webp',
+    desc: 'Swim alongside the gentle giants of the Sea of Cortez in La Paz, Baja California Sur. Book from $120 USD per person (1 to 1,000 guests) or add private round-trip transportation from Los Cabos.',
+    detalle: 'Experience the magic of swimming beside the largest fish in the ocean inside the protected Whale Shark Sanctuary of La Paz Bay. Guided by certified marine biologists with full snorkeling equipment, wetsuit, and authorized boat included.'
   },
   {
     slug: 'sunset-fajita-cruise-cabo',
@@ -871,10 +871,13 @@ export const toursData = [
   {
     id: 'tiburon_ballena', 
     img: '🦈', 
-    minPax: 2,
+    minPax: 1,
+    maxPax: 1000,
     edadNinoMax: 8,
     edadMinima: 4, 
-    precioPx: 330, 
+    precioPx: 120,
+    precioSinTransporte: 120,
+    precioConTransporte: 330,
     activo: true, 
     especial: false,
     slug: 'swim-with-whale-sharks-la-paz-cabo',
@@ -885,17 +888,17 @@ export const toursData = [
       "/whale-shark-tour-la-paz.webp",
     ],
     nombre: { 
-      es: 'Nado con Tiburón Ballena', 
-      en: 'Whale Shark Swim' 
+      es: 'Nado con Tiburón Ballena en La Paz', 
+      en: 'Swim with Whale Sharks in La Paz' 
     },
     descripcion: {
-      es: 'Vive una de las experiencias más conmovedoras de la naturaleza nadando junto al gentil gigante del océano, el Tiburón Ballena, en las hermosas aguas de La Paz. Esta actividad ecoturística te permite conectar con la majestuosa vida marina en su hábitat natural de manera segura y respetuosa. Una aventura pacífica, mágica y verdaderamente inolvidable.',
-      en: 'Live one of nature\'s most moving experiences swimming alongside the gentle giant of the ocean, the Whale Shark, in the beautiful waters of La Paz. This ecotourism activity allows you to connect with majestic marine life in their natural habitat safely and respectfully. A peaceful, magical, and truly unforgettable adventure.'
+      es: 'Vive una de las experiencias más conmovedoras de la naturaleza nadando junto al gentil gigante del océano, el Tiburón Ballena, en las aguas cristalinas de la Bahía de La Paz. Actividad ecoturística oficial con guía certificado, equipo de snorkel y traje de neopreno. Disponible desde $120 USD por persona (adulto y niño, 1 a 1,000 pasajeros sin transporte) o con transporte privado redondo desde tu hotel en Los Cabos (mínimo 2 pasajeros).',
+      en: 'Live one of nature\'s most moving experiences swimming alongside the gentle giant of the ocean, the Whale Shark, in the crystal-clear waters of La Paz Bay. Official ecotourism expedition with certified bilingual marine guide, full snorkel gear, and wetsuit. Available at $120 USD per person (adult & child, 1 to 1,000 guests without transportation) or with private round-trip transportation from your Los Cabos resort (2 guests minimum).'
     },
-    duracion: { es: '2.5 horas (más tiempos de traslado)', en: '2.5 hours (plus travel time)' },
+    duracion: { es: '2.5 a 3 horas en el mar (más traslado opcional)', en: '2.5 to 3 hours on the water (plus optional transfer)' },
     incluye: {
-      es: ['Vehículo privado ida y vuelta a La Paz', 'Desayuno', 'Aguas y Cervezas', 'Toalla', 'Equipo de snorkel', 'Traje de neopreno', 'Guía certificado'],
-      en: ['Round trip private vehicle to La Paz', 'Breakfast', 'Water and Beers', 'Towel', 'Snorkel gear', 'Wetsuit', 'Certified guide']
+      es: ['Embarcación autorizada en el Santuario del Tiburón Ballena en La Paz', 'Guía biólogo / naturalista certificado bilingüe', 'Equipo de snorkel completo (visor, tubo y aletas)', 'Traje de neopreno (wetsuit) y chaleco', 'Aguas y refrescos a bordo', 'Brazalete e impuestos del Área Natural Protegida (CONANP)', 'Opcional: Transporte privado redondo desde Los Cabos con desayuno y bebidas (mínimo 2 personas)'],
+      en: ['Authorized boat inside the La Paz Whale Shark Sanctuary', 'Certified bilingual marine biologist / naturalist guide', 'Complete snorkeling gear (mask, snorkel, fins)', 'Wetsuit & flotation vest', 'Bottled water & refreshments onboard', 'Marine Park conservation bracelet & permits (CONANP)', 'Optional: Private round-trip transportation from Los Cabos with breakfast & drinks (min. 2 guests)']
     },
     requisitos: {
       es: ['Edad mínima: 4 años', 'Saber nadar es obligatorio', 'No usar bloqueadores solares químicos (solo biodegradables) para proteger a los animales'],

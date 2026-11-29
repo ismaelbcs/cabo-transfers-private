@@ -47,15 +47,64 @@ export default function TourDetailPageTemplate({ lang = 'es', tourId, slug }) {
     }
   }, [tourId, tr, setReserva, setServicioSeleccionado, setImagenTourDestacada, setPaso]);
 
-  const handleChange = (e) => setReserva(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const isWhaleShark = tr?.id === 'tiburon_ballena';
+  const incluirTransporte = Boolean(reserva.incluirTransporte);
+  const minPaxActual = isWhaleShark ? (incluirTransporte ? 2 : 1) : (tr?.minPax || 1);
+  const maxPaxActual = isWhaleShark ? 1000 : 20;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'pasajeros') {
+      const parsed = value === '' ? '' : Math.min(maxPaxActual, Math.max(1, parseInt(value, 10) || 1));
+      setReserva(prev => ({ ...prev, pasajeros: parsed }));
+      return;
+    }
+    setReserva(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleToggleTransporte = (checked) => {
+    setReserva(prev => {
+      const currentPax = Number(prev.pasajeros) || 1;
+      const nextPax = checked ? Math.max(2, currentPax) : Math.max(1, currentPax);
+      return {
+        ...prev,
+        incluirTransporte: checked,
+        pasajeros: nextPax
+      };
+    });
+  };
 
   // 🧮 LÓGICA DE PRECIOS DEL TOUR
   const detallesPrecio = useMemo(() => {
     let subtotal = 0;
+    const numPax = Math.max(0, Number(reserva.pasajeros) || 0);
 
-    if (tr && reserva.participantes.length > 0) {
-      if (tr.precioNino && tr.precioAdulto) {
-        reserva.participantes.forEach(p => {
+    if (tr && numPax > 0) {
+      if (isWhaleShark) {
+        if (!incluirTransporte) {
+          subtotal = numPax * 120;
+        } else {
+          let tarifaAdultoConTransporte = 330;
+          if (numPax === 3) tarifaAdultoConTransporte = 310;
+          else if (numPax === 4) tarifaAdultoConTransporte = 290;
+          else if (numPax === 5) tarifaAdultoConTransporte = 270;
+          else if (numPax === 6) tarifaAdultoConTransporte = 250;
+          else if (numPax >= 7) tarifaAdultoConTransporte = 220;
+
+          let totalConTransporte = 0;
+          for (let i = 0; i < numPax; i++) {
+            const p = reserva.participantes?.[i];
+            const edad = p && p.edad !== '' ? parseInt(p.edad, 10) : NaN;
+            if (!isNaN(edad) && edad >= 4 && edad <= 8) {
+              totalConTransporte += Math.min(300, tarifaAdultoConTransporte);
+            } else {
+              totalConTransporte += tarifaAdultoConTransporte;
+            }
+          }
+          subtotal = totalConTransporte;
+        }
+      } else if (tr.precioNino && tr.precioAdulto) {
+        (reserva.participantes || []).forEach(p => {
           const edad = parseInt(p.edad);
           if (!isNaN(edad)) {
             if (edad <= (tr.edadNinoMax || 11)) {
@@ -66,21 +115,28 @@ export default function TourDetailPageTemplate({ lang = 'es', tourId, slug }) {
           }
         });
       } else {
-        subtotal = reserva.participantes.length * Number(tr.precioPx);
+        subtotal = numPax * Number(tr.precioPx);
       }
     }
 
     return { total: subtotal };
-  }, [reserva.participantes, tr]);
+  }, [reserva.participantes, reserva.pasajeros, tr, isWhaleShark, incluirTransporte]);
 
   const handleAddToCart = () => {
+    const etiquetaTransporte = isWhaleShark
+      ? (incluirTransporte
+          ? (lang === 'es' ? ' | Con Transporte Redondo Incluido' : ' | With Round-Trip Transport Included')
+          : (lang === 'es' ? ' | Sin Transporte ($120 USD/pax - Llegada directa La Paz)' : ' | Without Transport ($120 USD/pax - Direct arrival La Paz)'))
+      : '';
+
     agregarAlCombo({
       id: `tour-${Date.now()}`,
+      servicio: 'tours',
       titulo: tr.nombre[lang],
-      subtitulo: `Pax: ${reserva.pasajeros} | Fecha: ${reserva.fechaLlegada}`,
+      subtitulo: `Pax: ${reserva.pasajeros} | Fecha: ${reserva.fechaLlegada}${etiquetaTransporte}`,
       precio: detallesPrecio.total,
       tipoEspecial: 'tour',
-      config: reserva
+      config: { ...reserva, incluirTransporte }
     });
 
     router.push(`/${lang}/cart`);
@@ -89,9 +145,12 @@ export default function TourDetailPageTemplate({ lang = 'es', tourId, slug }) {
   if (!tr) return null;
 
   // Validación de errores para bloquear el botón de manera silenciosa
-  const hayErroresDeEdad = reserva.participantes.some(part => part.edad !== '' && parseInt(part.edad) < (tr.edadMinima || 0));
-  const faltanDatos = !reserva.fechaLlegada || reserva.participantes.some(p => p.nombre === '' || p.edad === '');
-  const botonBloqueado = hayErroresDeEdad || faltanDatos || reserva.pasajeros < tr.minPax;
+  const hayErroresDeEdad = (reserva.participantes || []).some(part => part.edad !== '' && parseInt(part.edad) < (tr.edadMinima || 0));
+  const numPaxVal = Number(reserva.pasajeros) || 0;
+  const faltanDatos = isWhaleShark
+    ? (!reserva.fechaLlegada || !(reserva.participantes?.[0]?.nombre))
+    : (!reserva.fechaLlegada || (reserva.participantes || []).some(p => p.nombre === '' || p.edad === ''));
+  const botonBloqueado = hayErroresDeEdad || faltanDatos || numPaxVal < minPaxActual || numPaxVal > maxPaxActual;
 
   return (
     <div className="pt-24 pb-16 bg-slate-50 min-h-screen text-slate-700">
@@ -266,23 +325,73 @@ export default function TourDetailPageTemplate({ lang = 'es', tourId, slug }) {
                 </div>
               </div>
 
-              {/* 2. Selector de Número de Pasajeros */}
+              {/* 2. Selector de Número de Pasajeros + Opción de Transporte en Tiburón Ballena */}
+              {isWhaleShark && (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                        {lang === 'es' ? 'Tarifa Base (Adulto y Niño)' : 'Base Rate (Adult & Child)'}
+                      </span>
+                      <span className="text-lg font-black text-slate-900">$120 USD <span className="text-xs font-semibold text-slate-500">/ {lang === 'es' ? 'persona' : 'person'}</span></span>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full">
+                      {incluirTransporte
+                        ? (lang === 'es' ? '2 a 1,000 Pax' : '2 to 1,000 Guests')
+                        : (lang === 'es' ? '1 a 1,000 Pax' : '1 to 1,000 Guests')}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 font-medium leading-snug">
+                    {lang === 'es'
+                      ? '* Aviso: Los precios de $120 USD por persona no incluyen transporte (llegada directa al punto de salida en La Paz).'
+                      : '* Note: The $120 USD per person rate does not include ground transportation (meet directly at the departure point in La Paz).'}
+                  </p>
+
+                  <label className={`flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${incluirTransporte ? 'border-slate-900 bg-white shadow-sm' : 'border-slate-200 bg-white/70 hover:border-slate-300'}`}>
+                    <input
+                      type="checkbox"
+                      checked={incluirTransporte}
+                      onChange={(e) => handleToggleTransporte(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-slate-900 rounded"
+                    />
+                    <div className="flex-1 text-xs">
+                      <span className="font-bold text-slate-900 block">
+                        {lang === 'es'
+                          ? 'Incluir Transporte Privado Redondo desde Los Cabos'
+                          : 'Include Private Round-Trip Transportation from Los Cabos'}
+                      </span>
+                      <span className="text-slate-500 font-medium block mt-0.5">
+                        {lang === 'es'
+                          ? 'Obligatorio mínimo 2 personas (hasta 1,000 personas). Incluye traslado privado ida y vuelta a La Paz, desayuno y bebidas a bordo.'
+                          : 'Mandatory minimum 2 guests (up to 1,000 guests). Includes private round-trip transfer to La Paz, breakfast, and drinks onboard.'}
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex justify-between">
-                  {lang === 'es' ? 'Pasajeros' : 'Passengers'} <span className="text-slate-400 font-medium tracking-normal normal-case">({lang === 'es' ? `Mín. ${tr.minPax}` : `Min. ${tr.minPax}`})</span>
+                  {lang === 'es' ? 'Pasajeros' : 'Passengers'} <span className="text-slate-400 font-medium tracking-normal normal-case">({lang === 'es' ? `Mín. ${minPaxActual} · Máx. ${maxPaxActual}` : `Min. ${minPaxActual} · Max. ${maxPaxActual}`})</span>
                 </label>
                 <div className="relative">
                   <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                   <input
                     type="number"
-                    min={tr.minPax}
-                    max="20"
+                    min={minPaxActual}
+                    max={maxPaxActual}
                     name="pasajeros"
                     value={reserva.pasajeros}
                     onChange={handleChange}
-                    className={`w-full border rounded-xl pl-10 pr-4 py-3 font-medium text-sm outline-none transition-all ${reserva.pasajeros < tr.minPax ? 'bg-red-50 border-red-300 text-red-700 focus:border-red-500 focus:ring-1 focus:ring-red-500' : 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900'}`}
+                    className={`w-full border rounded-xl pl-10 pr-4 py-3 font-medium text-sm outline-none transition-all ${reserva.pasajeros < minPaxActual ? 'bg-red-50 border-red-300 text-red-700 focus:border-red-500 focus:ring-1 focus:ring-red-500' : 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900'}`}
                   />
                 </div>
+                {isWhaleShark && incluirTransporte && Number(reserva.pasajeros) < 2 && (
+                  <p className="text-xs text-red-600 font-bold mt-1.5">
+                    {lang === 'es' ? 'Con transporte incluido es obligatorio reservar mínimo 2 personas.' : 'A minimum of 2 guests is required when transportation is included.'}
+                  </p>
+                )}
               </div>
 
               {/* 3. Inputs Dinámicos para Nombre y Edad */}
