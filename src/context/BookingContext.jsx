@@ -129,12 +129,11 @@ export function BookingProvider({ children }) {
     };
   }, [appliedPromo]);
 
-  // EFECTO MÁGICO: Ajusta inputs de pasajeros en tours dinámicamente (máximo 15 filas individuales para soportar grupos de hasta 1,000 personas sin congelar la pantalla)
+  // EFECTO MÁGICO: Ajusta inputs de pasajeros en tours dinámicamente (crea exactamente una fila por cada participante para Nombre y Edad)
   useEffect(() => {
-    const numPax = Math.max(1, Number(reserva.pasajeros) || 1);
-    const targetFilas = Math.min(numPax, 15);
+    const numPax = Math.min(1000, Math.max(1, Number(reserva.pasajeros) || 1));
     const actuales = [...(reserva.participantes || [{ nombre: '', edad: '' }])];
-    const diferencia = targetFilas - actuales.length;
+    const diferencia = numPax - actuales.length;
     if (diferencia > 0) {
       for (let i = 0; i < diferencia; i++) actuales.push({ nombre: '', edad: '' });
     } else if (diferencia < 0) {

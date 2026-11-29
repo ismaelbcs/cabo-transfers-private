@@ -44,11 +44,46 @@ export default function TourLandingPage({ params }) {
     isWhaleShark ? (reserva?.incluirTransporte ? Math.max(2, Number(reserva?.pasajeros) || 2) : Math.max(1, Number(reserva?.pasajeros) || 1)) : (tourDB?.minPax || 2)
   );
   const [fechaTour, setFechaTour] = useState(reserva?.fechaLlegada || '');
-  const [nombreTitular, setNombreTitular] = useState(reserva?.participantes?.[0]?.nombre || '');
-  const [niñosCount, setNiñosCount] = useState(0);
+  const [participantes, setParticipantes] = useState(() => {
+    const initialPax = isWhaleShark
+      ? (reserva?.incluirTransporte ? Math.max(2, Number(reserva?.pasajeros) || 2) : Math.max(1, Number(reserva?.pasajeros) || 1))
+      : (tourDB?.minPax || 2);
+    const saved = Array.isArray(reserva?.participantes) ? [...reserva.participantes] : [];
+    while (saved.length < initialPax) {
+      saved.push({ nombre: '', edad: '' });
+    }
+    return saved.slice(0, initialPax);
+  });
   const [hotelRecogida, setHotelRecogida] = useState(reserva?.comentarios || '');
   const [fotoActiva, setFotoActiva] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const edadMinimaRequerida = tourDB?.edadMinima ?? (isWhaleShark ? 4 : 0);
+
+  // Sincronizar dinámicamente los recuadros de participantes cada vez que cambia el número de personas
+  useEffect(() => {
+    const numPax = Math.min(1000, Math.max(1, Number(pasajeros) || 1));
+    setParticipantes((prev) => {
+      const copia = [...prev];
+      if (numPax > copia.length) {
+        for (let i = copia.length; i < numPax; i++) {
+          copia.push({ nombre: '', edad: '' });
+        }
+      } else if (numPax < copia.length) {
+        copia.splice(numPax);
+      }
+      return copia;
+    });
+  }, [pasajeros]);
+
+  const handleParticipanteLocalChange = (index, campo, valor) => {
+    setErrorMsg('');
+    setParticipantes((prev) => {
+      const nuevos = [...prev];
+      nuevos[index] = { ...nuevos[index], [campo]: valor };
+      return nuevos;
+    });
+  };
 
   useEffect(() => {
     if (isWhaleShark && reserva?.incluirTransporte !== undefined) {
@@ -83,12 +118,9 @@ export default function TourLandingPage({ params }) {
     }
     const num = Math.min(maxPaxActual, Math.max(1, parseInt(val, 10) || 1));
     setPasajeros(num);
-    if (niñosCount > num) {
-      setNiñosCount(num);
-    }
   };
 
-  // Cálculo de tarifa unitaria y total
+  // Cálculo de tarifa unitaria y total basado en las edades reales de cada participante
   const calculoTarifa = useMemo(() => {
     const numPax = Math.max(0, Number(pasajeros) || 0);
     if (!tourDB || numPax === 0) {
@@ -113,9 +145,16 @@ export default function TourLandingPage({ params }) {
         else if (numPax >= 7) tarifaAdulto = 220;
 
         const tarifaNino = Math.min(300, tarifaAdulto);
-        const ninosValidos = Math.min(numPax, Math.max(0, Number(niñosCount) || 0));
-        const adultosValidos = Math.max(0, numPax - ninosValidos);
-        const total = adultosValidos * tarifaAdulto + ninosValidos * tarifaNino;
+        let total = 0;
+        for (let i = 0; i < numPax; i++) {
+          const p = participantes[i];
+          const edad = p && p.edad !== '' ? parseInt(p.edad, 10) : NaN;
+          if (!isNaN(edad) && edad >= 4 && edad <= 8) {
+            total += tarifaNino;
+          } else {
+            total += tarifaAdulto;
+          }
+        }
 
         return {
           total,
@@ -125,13 +164,31 @@ export default function TourLandingPage({ params }) {
       }
     }
 
+    if (tourDB.precioNino && tourDB.precioAdulto) {
+      let total = 0;
+      for (let i = 0; i < numPax; i++) {
+        const p = participantes[i];
+        const edad = p && p.edad !== '' ? parseInt(p.edad, 10) : NaN;
+        if (!isNaN(edad) && edad <= (tourDB.edadNinoMax || 11)) {
+          total += Number(tourDB.precioNino);
+        } else {
+          total += Number(tourDB.precioAdulto);
+        }
+      }
+      return {
+        total,
+        precioPorAdulto: Number(tourDB.precioAdulto),
+        precioPorNino: Number(tourDB.precioNino)
+      };
+    }
+
     const baseRate = Number(tourDB.precioPx || tourSEO?.precio || 120);
     return {
       total: numPax * baseRate,
       precioPorAdulto: baseRate,
       precioPorNino: Number(tourDB.precioNino || baseRate)
     };
-  }, [pasajeros, niñosCount, incluirTransporte, isWhaleShark, tourDB, tourSEO]);
+  }, [pasajeros, participantes, incluirTransporte, isWhaleShark, tourDB, tourSEO]);
 
   if (!tourSEO || !tourDB) {
     return (
@@ -150,6 +207,20 @@ export default function TourLandingPage({ params }) {
     ? tourDB.galeria
     : [tourSEO.imageUrl || `/${tourDB.imagenUrl}`];
 
+  const hayErroresDeEdad = participantes.some(
+    (part) => part.edad !== '' && parseInt(part.edad, 10) < edadMinimaRequerida
+  );
+  const faltanDatosParticipantes = participantes.some(
+    (part) => !part.nombre || part.nombre.trim() === '' || part.edad === ''
+  );
+  const numPaxVal = Number(pasajeros) || 0;
+  const botonBloqueado =
+    !fechaTour ||
+    hayErroresDeEdad ||
+    faltanDatosParticipantes ||
+    numPaxVal < minPaxActual ||
+    numPaxVal > maxPaxActual;
+
   const handleDirectBook = () => {
     const numPax = Number(pasajeros) || 0;
     if (numPax < minPaxActual) {
@@ -163,6 +234,22 @@ export default function TourLandingPage({ params }) {
     if (!fechaTour) {
       setErrorMsg(
         isEs ? 'Por favor selecciona la fecha de tu actividad.' : 'Please select your preferred tour date.'
+      );
+      return;
+    }
+    if (hayErroresDeEdad) {
+      setErrorMsg(
+        isEs
+          ? `La edad mínima permitida para esta actividad es de ${edadMinimaRequerida} años.`
+          : `The minimum age allowed for this activity is ${edadMinimaRequerida} years old.`
+      );
+      return;
+    }
+    if (faltanDatosParticipantes) {
+      setErrorMsg(
+        isEs
+          ? 'Por favor ingresa el nombre completo y la edad de cada participante.'
+          : 'Please enter the full name and age of every participant.'
       );
       return;
     }
@@ -184,7 +271,7 @@ export default function TourLandingPage({ params }) {
       fechaLlegada: fechaTour,
       incluirTransporte: isWhaleShark ? incluirTransporte : true,
       comentarios: hotelRecogida || (isWhaleShark && !incluirTransporte ? 'Llegada directa en La Paz (Sin transporte)' : ''),
-      participantes: [{ nombre: nombreTitular || (isEs ? 'Grupo Confirmado' : 'Confirmed Group'), edad: '30' }]
+      participantes: participantes.slice(0, numPax)
     };
 
     setReserva(nuevaConfig);
@@ -643,48 +730,85 @@ export default function TourLandingPage({ params }) {
                 </div>
               </div>
 
-              {/* Si incluye transporte, selector opcional de niños (4 a 8 años) para aplicar tarifa niño con transporte */}
-              {isWhaleShark && incluirTransporte && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                    {isEs
-                      ? '¿Cuántos son niños de 4 a 8 años? (Opcional)'
-                      : 'How many children ages 4–8? (Optional)'}
+              {/* Inputs Dinámicos para Nombre y Edad de Cada Participante (con validación de edad mínima 4 años) */}
+              <div className="pt-1">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    {isEs ? 'Datos de Pasajeros (Nombre y Edad) *' : 'Participant Details (Name & Age) *'}
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={Number(pasajeros) || 0}
-                    value={niñosCount}
-                    onChange={(e) =>
-                      setNiñosCount(
-                        Math.min(Number(pasajeros) || 0, Math.max(0, parseInt(e.target.value, 10) || 0))
-                      )
-                    }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
-                  />
+                  {edadMinimaRequerida > 0 && (
+                    <span className="text-[10px] text-slate-600 font-bold bg-slate-100 px-2.5 py-1 rounded border border-slate-200 uppercase tracking-wider">
+                      {isEs ? `Edad mín: ${edadMinimaRequerida} años` : `Min age: ${edadMinimaRequerida} yrs`}
+                    </span>
+                  )}
                 </div>
-              )}
 
-              {/* Nombre del titular */}
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  {isEs ? 'Nombre del Titular de la Reserva' : 'Lead Traveler Full Name'}
-                </label>
-                <input
-                  type="text"
-                  placeholder={isEs ? 'Ej. Juan Pérez / John Smith' : 'E.g. John Smith'}
-                  value={nombreTitular}
-                  onChange={(e) => setNombreTitular(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 focus:bg-white focus:border-slate-900 outline-none"
-                />
+                <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1 custom-scrollbar">
+                  {participantes.map((part, index) => {
+                    const esEdadInvalida =
+                      part.edad !== '' && parseInt(part.edad, 10) < edadMinimaRequerida;
+
+                    return (
+                      <div key={index} className="flex flex-col">
+                        <div className="flex gap-2">
+                          <div
+                            className={`w-9 flex-shrink-0 flex items-center justify-center rounded-xl text-xs font-black border ${
+                              esEdadInvalida
+                                ? 'bg-red-50 border-red-200 text-red-600'
+                                : 'bg-slate-50 border-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {index + 1}
+                          </div>
+
+                          <input
+                            type="text"
+                            placeholder={isEs ? `Nombre completo #${index + 1}` : `Full Name #${index + 1}`}
+                            value={part.nombre}
+                            onChange={(e) => handleParticipanteLocalChange(index, 'nombre', e.target.value)}
+                            className={`flex-1 min-w-0 border rounded-xl px-3 py-2.5 text-sm outline-none transition-all placeholder-slate-400 font-medium ${
+                              esEdadInvalida
+                                ? 'bg-red-50 border-red-300 text-red-900 focus:ring-1 focus:ring-red-500'
+                                : 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white focus:border-slate-900'
+                            }`}
+                          />
+
+                          <input
+                            type="number"
+                            placeholder={isEs ? 'Edad' : 'Age'}
+                            min="0"
+                            value={part.edad}
+                            onChange={(e) => handleParticipanteLocalChange(index, 'edad', e.target.value)}
+                            className={`w-20 flex-shrink-0 border rounded-xl px-2.5 py-2.5 text-sm outline-none transition-all text-center placeholder-slate-400 font-bold ${
+                              esEdadInvalida
+                                ? 'bg-red-50 border-red-400 text-red-700 focus:ring-1 focus:ring-red-500'
+                                : 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white focus:border-slate-900'
+                            }`}
+                          />
+                        </div>
+
+                        {esEdadInvalida && (
+                          <div className="flex justify-end mt-1.5 pr-1 animate-fade-in">
+                            <div className="relative bg-slate-900 text-white text-[10px] font-bold tracking-wide uppercase px-3 py-1.5 rounded-lg shadow-md flex items-center gap-1.5">
+                              <div className="absolute bottom-full right-6 border-[5px] border-transparent border-b-slate-900"></div>
+                              <AlertCircle size={12} className="text-red-400" />
+                              {isEs
+                                ? `Edad mínima permitida: ${edadMinimaRequerida} años (no se permite reservar menores de ${edadMinimaRequerida} años)`
+                                : `Minimum age allowed: ${edadMinimaRequerida} yrs (under ${edadMinimaRequerida} not permitted)`}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Hotel de recogida si eligió Con Transporte */}
               {(!isWhaleShark || incluirTransporte) && (
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                    {isEs ? 'Hotel o Villa de Recogida en Los Cabos' : 'Pickup Hotel or Villa in Los Cabos'}
+                    {isEs ? 'Lugar de Recogida (Hotel, Airbnb o Villa)' : 'Pickup Location (Hotel, Airbnb or Villa)'}
                   </label>
                   <input
                     type="text"
@@ -738,7 +862,12 @@ export default function TourLandingPage({ params }) {
               <button
                 type="button"
                 onClick={handleDirectBook}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg uppercase tracking-wide text-sm active:scale-[0.99]"
+                disabled={botonBloqueado}
+                className={`w-full font-black py-4 rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm ${
+                  !botonBloqueado
+                    ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-lg active:scale-[0.99]'
+                    : 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed'
+                }`}
               >
                 <span>{isEs ? 'Reservar Ahora' : 'Book This Tour Now'}</span>
                 <ChevronRight size={18} />

@@ -132,11 +132,10 @@ export default function TourBookingForm({ lang = 'es' }) {
   if (!tr) return null;
 
   // Validación de errores para bloquear el botón de manera silenciosa
-  const hayErroresDeEdad = (reserva.participantes || []).some(part => part.edad !== '' && parseInt(part.edad) < (tr.edadMinima || 0));
+  const edadMinimaRequerida = tr.edadMinima || (isWhaleShark ? 4 : 0);
+  const hayErroresDeEdad = (reserva.participantes || []).some(part => part.edad !== '' && parseInt(part.edad, 10) < edadMinimaRequerida);
   const numPaxVal = Number(reserva.pasajeros) || 0;
-  const faltanDatos = isWhaleShark
-    ? (!reserva.fechaLlegada || !(reserva.participantes?.[0]?.nombre))
-    : (!reserva.fechaLlegada || (reserva.participantes || []).some(p => p.nombre === '' || p.edad === ''));
+  const faltanDatos = !reserva.fechaLlegada || (reserva.participantes || []).some(p => !p.nombre?.trim() || p.edad === '');
   const botonBloqueado = hayErroresDeEdad || faltanDatos || numPaxVal < minPaxActual || numPaxVal > maxPaxActual;
 
   return (
