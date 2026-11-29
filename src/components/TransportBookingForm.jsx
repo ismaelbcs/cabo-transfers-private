@@ -127,20 +127,20 @@ export default function TransportBookingForm({ lang = 'es' }) {
               <MapPin className="text-blue-600" size={24} />
               {lang === 'es' ? 'Detalles de tu Reserva' : 'Booking Details'}
             </h2>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
               <div className="flex items-center gap-2">
-                <img src="/datos-seguros.png" alt={lang === 'es' ? 'Datos Seguros' : 'Secure Data'} className="h-6 md:h-8 w-auto object-contain" />
+                <img src="/datos-seguros.png" alt={lang === 'es' ? 'Datos Seguros' : 'Secure Data'} className="h-7 md:h-8 w-auto object-contain" />
                 <div className="flex flex-col justify-center">
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
                     {lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}
                   </span>
                   <span className="text-xs font-black text-slate-700 leading-none">
-                    {lang === 'es' ? 'Pago 100% Seguro' : '100% Secure Checkout'}
+                    {lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}
                   </span>
                 </div>
               </div>
               <div className="h-8 w-px bg-slate-200 hidden sm:block"></div>
-              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-6 md:h-7 w-auto object-contain hidden sm:block" />
+              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
             </div>
           </div>
 

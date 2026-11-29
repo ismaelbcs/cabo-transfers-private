@@ -194,7 +194,7 @@ export default function ClearBoatPage({ params }) {
               </h2>
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <img src="/datos-seguros.png" alt={lang === 'es' ? 'Datos Seguros' : 'Secure Data'} className="h-6 w-auto object-contain" />
+                  <img src="/datos-seguros.png" alt={lang === 'es' ? 'Datos Seguros' : 'Secure Data'} className="h-7 w-auto object-contain" />
                   <div className="flex flex-col justify-center">
                     <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
                       {lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}
@@ -204,7 +204,7 @@ export default function ClearBoatPage({ params }) {
                     </span>
                   </div>
                 </div>
-                <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-6 w-auto object-contain" />
+                <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
               </div>
             </div>
 

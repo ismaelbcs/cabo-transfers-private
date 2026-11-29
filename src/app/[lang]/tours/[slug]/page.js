@@ -580,7 +580,7 @@ export default function TourLandingPage({ params }) {
         {/* Columna Derecha: COTIZADOR Y RESERVA DIRECTA */}
         <div id="reservar" className="lg:col-span-5 scroll-mt-28">
           <div className="bg-white border border-slate-200/90 p-6 sm:p-8 rounded-[2rem] shadow-[0_15px_50px_rgba(15,23,42,0.08)] sticky top-28">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div className="flex flex-col gap-3.5 border-b border-slate-100 pb-4 mb-5">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-blue-900 block">
                   {isEs ? 'Reservación Directa' : 'Instant Online Booking'}
@@ -589,7 +589,20 @@ export default function TourLandingPage({ params }) {
                   {isEs ? 'Reserva tu Lugar' : 'Reserve Your Spot'}
                 </h3>
               </div>
-              <img src="/pago-tarjetas.png" alt="Payment Methods" className="h-6 w-auto object-contain" />
+              <div className="flex items-center justify-between w-full pt-1">
+                <div className="flex items-center gap-2">
+                  <img src="/datos-seguros.png" alt={isEs ? 'Datos Seguros' : 'Secure Data'} className="h-7 w-auto object-contain" />
+                  <div className="flex flex-col justify-center">
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
+                      {isEs ? 'Datos Protegidos' : 'Protected Data'}
+                    </span>
+                    <span className="text-xs font-black text-slate-700 leading-none">
+                      {isEs ? 'Pago Seguro' : 'Secure Checkout'}
+                    </span>
+                  </div>
+                </div>
+                <img src="/pago-tarjetas.png" alt="Payment Methods" className="h-8 md:h-9 w-auto object-contain" />
+              </div>
             </div>
 
             {/* CAJA DE TARIFA Y AVISO DE TRANSPORTE */}

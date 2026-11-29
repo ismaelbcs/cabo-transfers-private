@@ -855,9 +855,22 @@ export default function LaDolceVitaYachtPage({ params }) {
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 md:p-10 shadow-sm relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-8">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold uppercase mb-2 border border-blue-100">
-                <Compass size={14} />
-                {isEs ? 'Calculadora VIP en Vivo' : 'Live VIP Charter Calculator'}
+              <div className="flex flex-wrap items-center gap-3 mb-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold uppercase border border-blue-100">
+                  <Compass size={14} />
+                  {isEs ? 'Calculadora VIP en Vivo' : 'Live VIP Charter Calculator'}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <img src="/datos-seguros.png" alt="Secure Data" className="h-6 w-auto object-contain" />
+                    <div className="flex flex-col justify-center">
+                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-0.5">{isEs ? 'Datos Protegidos' : 'Protected Data'}</span>
+                      <span className="text-[11px] font-black text-slate-700 leading-none">{isEs ? 'Pago Seguro' : 'Secure Checkout'}</span>
+                    </div>
+                  </div>
+                  <div className="h-5 w-px bg-slate-200"></div>
+                  <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-7 sm:h-8 w-auto object-contain" />
+                </div>
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 {isEs ? 'Configura tu Chárter en "La Dolce Vita" 57ft' : 'Configure Your 57ft "La Dolce Vita" Charter'}

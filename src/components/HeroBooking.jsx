@@ -333,9 +333,22 @@ export default function HeroBooking({ lang = 'es' }) {
 
                       return (
                         <div className="bg-white border border-slate-200/60 rounded-[2rem] p-6 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
-                          <div className="mb-8 border-b border-slate-100 pb-4">
-                            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Traslado entre Hoteles' : 'Hotel to Hotel Transfer'}</h2>
-                            <p className="text-sm text-slate-500 font-medium mt-2">{lang === 'es' ? 'Indica tu resort de origen y las especificaciones del hotel de destino.' : 'Specify your current resort and the destination hotel details.'}</p>
+                          <div className="mb-8 border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Traslado entre Hoteles' : 'Hotel to Hotel Transfer'}</h2>
+                              <p className="text-sm text-slate-500 font-medium mt-1">{lang === 'es' ? 'Indica tu resort de origen y las especificaciones del hotel de destino.' : 'Specify your current resort and the destination hotel details.'}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
+                                <img src="/datos-seguros.png" alt="Secure Data" className="h-7 w-auto object-contain" />
+                                <div className="flex flex-col justify-center">
+                                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}</span>
+                                  <span className="text-xs font-black text-slate-700 leading-none">{lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}</span>
+                                </div>
+                              </div>
+                              <div className="h-6 w-px bg-slate-200"></div>
+                              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
+                            </div>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col relative md:col-span-2">
@@ -445,7 +458,20 @@ export default function HeroBooking({ lang = 'es' }) {
                             <Info size={20} className="shrink-0 text-slate-400 mt-0.5" />
                             <p className="text-sm font-medium text-slate-600">{lang === 'es' ? 'El traslado para campos de golf contempla un máximo de 3 horas de espera de cortesía. Organiza tus horarios tomando esto en cuenta.' : 'Golf transfer service features a maximum of 3 hours complimentary waiting time. Please plan your return accordingly.'}</p>
                           </div>
-                          <div className="mb-8 border-b border-slate-100 pb-4"><h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Traslado a Campos de Golf' : 'Golf Course Transportation'}</h2></div>
+                          <div className="mb-8 border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Traslado a Campos de Golf' : 'Golf Course Transportation'}</h2>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
+                                <img src="/datos-seguros.png" alt="Secure Data" className="h-7 w-auto object-contain" />
+                                <div className="flex flex-col justify-center">
+                                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}</span>
+                                  <span className="text-xs font-black text-slate-700 leading-none">{lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}</span>
+                                </div>
+                              </div>
+                              <div className="h-6 w-px bg-slate-200"></div>
+                              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
+                            </div>
+                          </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col relative md:col-span-2">
                               <label className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{lang === 'es' ? 'Tu Hotel' : 'Your Hotel'}</label>
@@ -570,7 +596,20 @@ export default function HeroBooking({ lang = 'es' }) {
                             <Info size={20} className="shrink-0 text-slate-400 mt-0.5" />
                             <p className="text-sm font-medium text-slate-600">{lang === 'es' ? 'El servicio para vida nocturna contempla un máximo de 4 horas de espera. Por favor, organiza tus horarios de regreso tomando esto en cuenta.' : 'Nightlife transfer service includes a maximum of 4 waiting hours. Please manage your schedule with this parameters.'}</p>
                           </div>
-                          <div className="mb-8 border-b border-slate-100 pb-4"><h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Transporte Nightlife' : 'Nightlife Transport'}</h2></div>
+                          <div className="mb-8 border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{lang === 'es' ? 'Transporte Nightlife' : 'Nightlife Transport'}</h2>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
+                                <img src="/datos-seguros.png" alt="Secure Data" className="h-7 w-auto object-contain" />
+                                <div className="flex flex-col justify-center">
+                                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}</span>
+                                  <span className="text-xs font-black text-slate-700 leading-none">{lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}</span>
+                                </div>
+                              </div>
+                              <div className="h-6 w-px bg-slate-200"></div>
+                              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
+                            </div>
+                          </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col relative md:col-span-2">
                               <label className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{lang === 'es' ? '¿De dónde sales?' : 'Departing from?'}</label>
@@ -683,14 +722,14 @@ export default function HeroBooking({ lang = 'es' }) {
               </h2>
               <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4">
                 <div className="flex items-center gap-2">
-                  <img src="/datos-seguros.png" alt="Secure Data" className="h-6 w-auto object-contain" />
+                  <img src="/datos-seguros.png" alt="Secure Data" className="h-7 w-auto object-contain" />
                   <div className="flex flex-col justify-center">
                     <span className="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">{lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}</span>
                     <span className="text-[10px] sm:text-xs font-black text-slate-700 leading-none">{lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}</span>
                   </div>
                 </div>
                 <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
-                <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-5 sm:h-6 w-auto object-contain" />
+                <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-7 sm:h-9 w-auto object-contain" />
               </div>
             </div>
 

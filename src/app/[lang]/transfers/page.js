@@ -78,9 +78,26 @@ export default function TransfersPage({ params }) {
 
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 md:p-8 animate-fade-in relative">
           
-          <div className="mb-8">
-            <h1 className="text-2xl font-extrabold text-gray-900">{lang === 'es' ? 'Reserva de Transporte Hotel a Hotel' : 'Hotel to Hotel Transportation Booking'}</h1>
-            <p className="text-sm text-gray-500">{lang === 'es' ? 'Completa los datos para calcular tu tarifa y asegurar tu traslado.' : 'Fill out the details to calculate your rate and secure your transfer.'}</p>
+          <div className="mb-8 pb-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-extrabold text-gray-900">{lang === 'es' ? 'Reserva de Transporte Hotel a Hotel' : 'Hotel to Hotel Transportation Booking'}</h1>
+              <p className="text-sm text-gray-500">{lang === 'es' ? 'Completa los datos para calcular tu tarifa y asegurar tu traslado.' : 'Fill out the details to calculate your rate and secure your transfer.'}</p>
+            </div>
+            <div className="flex items-center justify-between sm:justify-end gap-4">
+              <div className="flex items-center gap-2">
+                <img src="/datos-seguros.png" alt={lang === 'es' ? 'Datos Seguros' : 'Secure Data'} className="h-7 w-auto object-contain" />
+                <div className="flex flex-col justify-center">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
+                    {lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}
+                  </span>
+                  <span className="text-xs font-black text-slate-700 leading-none">
+                    {lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}
+                  </span>
+                </div>
+              </div>
+              <div className="h-7 w-px bg-slate-200 hidden sm:block"></div>
+              <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

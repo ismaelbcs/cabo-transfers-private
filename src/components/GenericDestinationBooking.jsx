@@ -75,20 +75,26 @@ export default function GenericDestinationBooking({ lang = 'es', locationName = 
       <div className="bg-white border border-slate-200 p-6 md:p-8 rounded-[2rem] shadow-2xl shadow-slate-200/50">
         
         {/* Cabecera del Widget */}
-        <div className="flex justify-between items-center mb-8 border-b border-slate-100 pb-4">
+        <div className="flex flex-col gap-3.5 mb-8 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
             <MapPin className="text-blue-600" size={24} />
             <h3 className="text-xl font-black text-slate-900 tracking-tight">
               {lang === 'es' ? 'Detalles de tu Reserva' : 'Booking Details'}
             </h3>
           </div>
-          <div className="flex flex-col items-end">
-             <div className="flex items-center gap-1">
-               <ShieldCheck size={14} className="text-yellow-600" />
-               <span className="text-[10px] font-bold text-slate-600 uppercase">
-                 {lang === 'es' ? 'Pago Seguro' : 'Secure Payment'}
-               </span>
-             </div>
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+              <img src="/datos-seguros.png" alt="Secure Data" className="h-7 w-auto object-contain" />
+              <div className="flex flex-col justify-center">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
+                  {lang === 'es' ? 'Datos Protegidos' : 'Protected Data'}
+                </span>
+                <span className="text-xs font-black text-slate-700 leading-none">
+                  {lang === 'es' ? 'Pago Seguro' : 'Secure Checkout'}
+                </span>
+              </div>
+            </div>
+            <img src="/pago-tarjetas.png" alt="Métodos de Pago" className="h-8 md:h-9 w-auto object-contain" />
           </div>
         </div>
 
