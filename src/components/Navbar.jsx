@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ShoppingCart, Globe, Menu, X, Users, LogOut, Ticket } from 'lucide-react';
+import { useBooking } from '../context/BookingContext';
 
 export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -13,6 +14,7 @@ export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
   const pathname = usePathname();
   const router = useRouter();
   const isEs = lang === 'es';
+  const { setPaso, setServicioSeleccionado, setSubCategoria, setVistaEspecial, setImagenTourDestacada, setReserva } = useBooking() || {};
 
   // Detector de sesión del cliente
   useEffect(() => {
@@ -38,31 +40,49 @@ export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
     else router.push(newPath);
   };
 
-  // 🔥 NAVEGACIÓN INTELIGENTE Y NATIVA
+  // 🔥 NAVEGACIÓN INTELIGENTE Y NATIVA (Al dar clic en el Logo o Home regresa siempre a la portada principal Paso 1)
+  const resetToMainHome = () => {
+    try {
+      sessionStorage.setItem('cabo_paso', JSON.stringify(1));
+      sessionStorage.setItem('cabo_servicio', JSON.stringify(''));
+    } catch {}
+    setPaso?.(1);
+    setServicioSeleccionado?.('');
+    setSubCategoria?.('');
+    setVistaEspecial?.(null);
+    setImagenTourDestacada?.('');
+    setReserva?.((prev) => ({ ...prev, tourId: '' }));
+  };
+
   const handleNavClick = (e, targetId) => {
     setIsMenuOpen(false);
 
     const isHomePage = pathname === `/${lang}` || pathname === `/${lang}/`;
 
-    if (isHomePage) {
-      if (targetId === 'home') {
-        e.preventDefault();
+    if (targetId === 'home') {
+      e.preventDefault();
+      resetToMainHome();
+      if (isHomePage) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (targetId === 'zonas') {
-        e.preventDefault();
+      } else {
+        router.push(`/${lang}`);
+      }
+      return;
+    }
+
+    if (isHomePage && targetId === 'zonas') {
+      e.preventDefault();
+      resetToMainHome();
+      setTimeout(() => {
         const element = document.getElementById('zonas');
         if (element) {
           const yOffset = -100;
           const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
-      }
-    } else {
-      // Si estamos en el carrito/checkout y tocan Home, forzamos recarga limpia
-      if (targetId === 'home') {
-        e.preventDefault();
-        window.location.href = `/${lang}`;
-      }
+      }, 50);
+    } else if (targetId === 'zonas') {
+      resetToMainHome();
     }
   };
 

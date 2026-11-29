@@ -61,14 +61,14 @@ export default function DinnersPage({ params }) {
           <button onClick={() => router.push(`/${lang}`)} className="text-slate-500 font-bold flex items-center hover:text-slate-800 transition text-sm">
             <span className="mr-2">←</span> {lang === 'es' ? 'Volver al Inicio' : 'Back to Home'}
           </button>
-          
-          <button 
+
+          <button
             onClick={() => {
               setPaso(2);
               setServicioSeleccionado('tours');
               setSubCategoria('especiales');
               router.push(`/${lang}`);
-            }} 
+            }}
             className="text-blue-600 font-bold flex items-center hover:text-blue-800 transition bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-full text-sm border border-blue-100"
           >
             {lang === 'es' ? 'Otros Servicios Especiales' : 'Other Special Services'} <span className="ml-2">→</span>
@@ -244,9 +244,9 @@ export default function DinnersPage({ params }) {
                 className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-900/40 transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img 
-                    src={`/${rest.imageDiners || rest.image || 'diners-sjc.webp'}`} 
-                    alt={`Transfer to ${rest.nombre}`} 
+                  <img
+                    src={`/${rest.imageDiners || rest.image || 'diners-sjc.webp'}`}
+                    alt={`Transfer to ${rest.nombre}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => {
                       e.currentTarget.src = '/suburban-airport-los-cabos-ballard.webp';
@@ -258,7 +258,7 @@ export default function DinnersPage({ params }) {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
                     <h3 className="font-bold text-slate-900 text-base group-hover:text-blue-900 transition-colors line-clamp-1 mb-2">
