@@ -105,14 +105,26 @@ export default function HeroBooking({ lang = 'es' }) {
       return; // Detenemos la función aquí para no ir a booking
     }
 
-    // Para transporte regular, validamos que haya llenado el formulario
-    if (!reserva.hotelId || !reserva.vehiculo || !reserva.fechaLlegada || !reserva.pasajeros) {
+    // Para transporte regular, validamos que haya llenado hotel, fecha y pasajeros
+    const tieneDatosTransporte = Boolean(
+      reserva.hotelId &&
+      String(reserva.hotelId).trim() !== '' &&
+      reserva.fechaLlegada &&
+      String(reserva.fechaLlegada).trim() !== '' &&
+      Number(reserva.pasajeros) >= 1
+    );
+
+    if (!tieneDatosTransporte) {
       toast.error(
         lang === 'es'
-          ? 'Por favor completa los datos de arriba antes de continuar.'
-          : 'Please complete all details above before continuing.'
+          ? 'Por favor selecciona tu hotel, fecha y número de pasajeros antes de continuar.'
+          : 'Please fill in your hotel, date, and number of passengers before continuing.'
       );
       return;
+    }
+
+    if (!reserva.vehiculo) {
+      setReserva(prev => ({ ...prev, vehiculo: 'suburban' }));
     }
 
     setServicioSeleccionado(servicio);
@@ -737,11 +749,26 @@ export default function HeroBooking({ lang = 'es' }) {
               {/* BUSCADOR DE HOTEL */}
               <div className="md:col-span-2 relative">
                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{lang === 'es' ? 'Selecciona tu hotel' : 'Select your hotel'}</label>
-                <input type="text" placeholder={lang === 'es' ? "Escribe para buscar tu hotel..." : "Type to search your hotel..."} value={busquedaHotelPrincipal} onChange={(e) => { setBusquedaHotelPrincipal(e.target.value); setMostrarDropdownHotelPrincipal(true); }} onFocus={() => setMostrarDropdownHotelPrincipal(true)} onBlur={() => setTimeout(() => setMostrarDropdownHotelPrincipal(false), 200)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 outline-none focus:bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900 text-slate-800 font-medium transition-all" />
+                <input
+                  type="text"
+                  placeholder={lang === 'es' ? "Escribe para buscar tu hotel..." : "Type to search your hotel..."}
+                  value={busquedaHotelPrincipal}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setBusquedaHotelPrincipal(val);
+                    setMostrarDropdownHotelPrincipal(true);
+                    if (!val.trim()) {
+                      setReserva(prev => ({ ...prev, hotelId: '', zonaId: null }));
+                    }
+                  }}
+                  onFocus={() => setMostrarDropdownHotelPrincipal(true)}
+                  onBlur={() => setTimeout(() => setMostrarDropdownHotelPrincipal(false), 200)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 outline-none focus:bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900 text-slate-800 font-medium transition-all"
+                />
                 {mostrarDropdownHotelPrincipal && (
                   <ul className="absolute z-50 w-full bg-white border border-slate-200 rounded-xl shadow-xl mt-1 top-[80px] max-h-60 overflow-y-auto custom-scrollbar">
                     {catalogoHoteles.filter(h => h.nombre && (busquedaHotelPrincipal || '').toLowerCase().split(' ').every(w => h.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(w.normalize('NFD').replace(/[\u0300-\u036f]/g, "")))).slice(0, 30).map(hotel => (
-                      <li key={hotel.id || hotel.nombre} onMouseDown={() => { const zona = hotel.zonaId || hotel.zona || "1"; setReserva({ ...reserva, hotelId: hotel.nombre, zonaId: zona }); setBusquedaHotelPrincipal(hotel.nombre); setMostrarDropdownHotelPrincipal(false); }} className="p-4 hover:bg-slate-50 cursor-pointer text-slate-700 border-b border-slate-100 transition-colors flex justify-between items-center" >
+                      <li key={hotel.id || hotel.nombre} onMouseDown={() => { const zona = hotel.zonaId || hotel.zona || "1"; setReserva({ ...reserva, vehiculo: reserva.vehiculo || 'suburban', hotelId: hotel.nombre, zonaId: zona }); setBusquedaHotelPrincipal(hotel.nombre); setMostrarDropdownHotelPrincipal(false); }} className="p-4 hover:bg-slate-50 cursor-pointer text-slate-700 border-b border-slate-100 transition-colors flex justify-between items-center" >
                         <span className="font-semibold text-sm">{hotel.nombre}</span><span className="text-[9px] font-bold uppercase text-slate-500 tracking-widest bg-slate-100 border border-slate-200 px-2 py-1 rounded-md">Zona {hotel.zonaId || hotel.zona || 1}</span>
                       </li>
                     ))}
@@ -794,77 +821,150 @@ export default function HeroBooking({ lang = 'es' }) {
             </div>
 
             {/* SELECCIÓN DE SERVICIOS */}
-            <div className="border-t border-slate-100 pt-8 mt-6">
-              <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 text-center">{lang === 'es' ? 'Elige un servicio para continuar' : 'Select a service to continue'}</label>
+            {(() => {
+              const puedeContinuarTransporte = Boolean(
+                reserva.hotelId &&
+                String(reserva.hotelId).trim() !== '' &&
+                reserva.fechaLlegada &&
+                String(reserva.fechaLlegada).trim() !== '' &&
+                Number(reserva.pasajeros) >= 1
+              );
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              return (
+                <div className="border-t border-slate-100 pt-8 mt-6">
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 text-center">
+                    {lang === 'es' ? 'Elige un servicio para continuar' : 'Select a service to continue'}
+                  </label>
+                  {!puedeContinuarTransporte && (
+                    <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center mb-5 max-w-md mx-auto">
+                      {lang === 'es'
+                        ? 'Completa Hotel, Fecha de llegada y Pasajeros para habilitar los botones de traslado.'
+                        : 'Please fill in your Hotel, Arrival Date, and Passengers to enable the transfer buttons.'}
+                    </p>
+                  )}
 
-                <button
-                  onClick={() => avanzarPaso('aeropuerto_hotel')}
-                  className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${servicioSeleccionado === 'aeropuerto_hotel'
-                      ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
-                      : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
-                    }`}
-                >
-                  <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${servicioSeleccionado === 'aeropuerto_hotel' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'}`}>
-                    <PlaneLanding size={24} />
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+
+                    <button
+                      type="button"
+                      disabled={!puedeContinuarTransporte}
+                      onClick={() => avanzarPaso('aeropuerto_hotel')}
+                      className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-50 border border-slate-200 opacity-50 cursor-not-allowed'
+                          : servicioSeleccionado === 'aeropuerto_hotel'
+                            ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
+                            : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-100 text-slate-300 border-slate-200'
+                          : servicioSeleccionado === 'aeropuerto_hotel'
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'
+                      }`}>
+                        <PlaneLanding size={24} />
+                      </div>
+                      <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${
+                        !puedeContinuarTransporte
+                          ? 'text-slate-400'
+                          : servicioSeleccionado === 'aeropuerto_hotel'
+                            ? 'text-slate-900'
+                            : 'text-slate-700 group-hover:text-slate-900'
+                      }`}>
+                        {lang === 'es' ? 'Aeropuerto → Hotel' : 'Airport → Hotel'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={!puedeContinuarTransporte}
+                      onClick={() => avanzarPaso('hotel_aeropuerto')}
+                      className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-50 border border-slate-200 opacity-50 cursor-not-allowed'
+                          : servicioSeleccionado === 'hotel_aeropuerto'
+                            ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
+                            : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-100 text-slate-300 border-slate-200'
+                          : servicioSeleccionado === 'hotel_aeropuerto'
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'
+                      }`}>
+                        <PlaneTakeoff size={24} />
+                      </div>
+                      <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${
+                        !puedeContinuarTransporte
+                          ? 'text-slate-400'
+                          : servicioSeleccionado === 'hotel_aeropuerto'
+                            ? 'text-slate-900'
+                            : 'text-slate-700 group-hover:text-slate-900'
+                      }`}>
+                        {lang === 'es' ? 'Hotel → Aeropuerto' : 'Hotel → Airport'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={!puedeContinuarTransporte}
+                      onClick={() => avanzarPaso('redondo')}
+                      className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-50 border border-slate-200 opacity-50 cursor-not-allowed'
+                          : servicioSeleccionado === 'redondo'
+                            ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
+                            : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${
+                        !puedeContinuarTransporte
+                          ? 'bg-slate-100 text-slate-300 border-slate-200'
+                          : servicioSeleccionado === 'redondo'
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'
+                      }`}>
+                        <RefreshCw size={24} />
+                      </div>
+                      <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${
+                        !puedeContinuarTransporte
+                          ? 'text-slate-400'
+                          : servicioSeleccionado === 'redondo'
+                            ? 'text-slate-900'
+                            : 'text-slate-700 group-hover:text-slate-900'
+                      }`}>
+                        {lang === 'es' ? 'Viaje Redondo' : 'Round Trip'}
+                      </span>
+                    </button>
+
+                    {/* BOTÓN OSCURO DE EXPERIENCIAS */}
+                    <button
+                      type="button"
+                      onClick={() => avanzarPaso('tours')}
+                      className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${['experiencias', 'tours', 'especiales'].includes(servicioSeleccionado)
+                          ? 'bg-slate-950 border-2 border-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.3)] scale-[1.02]'
+                          : 'bg-slate-900 border border-slate-900 hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/20'
+                        }`}
+                    >
+                      <div className={`p-3.5 rounded-xl mb-4 transition-transform ${['experiencias', 'tours', 'especiales'].includes(servicioSeleccionado)
+                          ? 'bg-white text-slate-900 scale-110'
+                          : 'bg-white/10 text-white group-hover:scale-110'
+                        }`}>
+                        <Compass size={24} />
+                      </div>
+                      <span className="font-bold text-white text-xs sm:text-sm text-center leading-tight tracking-tight">
+                        {lang === 'es' ? 'Tours y Especiales' : 'Tours & Specials'}
+                      </span>
+                    </button>
+
                   </div>
-                  <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${servicioSeleccionado === 'aeropuerto_hotel' ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900'}`}>
-                    {lang === 'es' ? 'Aeropuerto → Hotel' : 'Airport → Hotel'}
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => avanzarPaso('hotel_aeropuerto')}
-                  className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${servicioSeleccionado === 'hotel_aeropuerto'
-                      ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
-                      : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
-                    }`}
-                >
-                  <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${servicioSeleccionado === 'hotel_aeropuerto' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'}`}>
-                    <PlaneTakeoff size={24} />
-                  </div>
-                  <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${servicioSeleccionado === 'hotel_aeropuerto' ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900'}`}>
-                    {lang === 'es' ? 'Hotel → Aeropuerto' : 'Hotel → Airport'}
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => avanzarPaso('redondo')}
-                  className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${servicioSeleccionado === 'redondo'
-                      ? 'bg-slate-50 border-2 border-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.06)] scale-[1.02]'
-                      : 'bg-white border border-slate-200 hover:border-slate-400 hover:shadow-md'
-                    }`}
-                >
-                  <div className={`p-3.5 rounded-xl mb-4 transition-colors border ${servicioSeleccionado === 'redondo' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-400 border-slate-100 group-hover:bg-slate-100 group-hover:text-slate-600'}`}>
-                    <RefreshCw size={24} />
-                  </div>
-                  <span className={`font-bold text-xs sm:text-sm text-center leading-tight tracking-tight transition-colors ${servicioSeleccionado === 'redondo' ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900'}`}>
-                    {lang === 'es' ? 'Viaje Redondo' : 'Round Trip'}
-                  </span>
-                </button>
-
-                {/* BOTÓN OSCURO DE EXPERIENCIAS */}
-                <button
-                  onClick={() => avanzarPaso('tours')}
-                  className={`flex flex-col items-center justify-center rounded-2xl p-5 transition-all duration-300 group ${['experiencias', 'tours', 'especiales'].includes(servicioSeleccionado)
-                      ? 'bg-slate-950 border-2 border-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.3)] scale-[1.02]'
-                      : 'bg-slate-900 border border-slate-900 hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/20'
-                    }`}
-                >
-                  <div className={`p-3.5 rounded-xl mb-4 transition-transform ${['experiencias', 'tours', 'especiales'].includes(servicioSeleccionado)
-                      ? 'bg-white text-slate-900 scale-110'
-                      : 'bg-white/10 text-white group-hover:scale-110'
-                    }`}>
-                    <Compass size={24} />
-                  </div>
-                  <span className="font-bold text-white text-xs sm:text-sm text-center leading-tight tracking-tight">
-                    {lang === 'es' ? 'Tours y Especiales' : 'Tours & Specials'}
-                  </span>
-                </button>
-
-              </div>
-            </div>
+                </div>
+              );
+            })()}
 
             <div className="mt-8 border-t border-slate-100 pt-8">
               <div className="mb-6 text-center">

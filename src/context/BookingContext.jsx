@@ -42,7 +42,7 @@ export function BookingProvider({ children }) {
       if (saved) return JSON.parse(saved);
     }
     return {
-      tourId: '', hotelId: '', zonaId: null, pasajeros: 1, fechaLlegada: '', fechaSalida: '',
+      tourId: '', hotelId: '', zonaId: null, vehiculo: 'suburban', pasajeros: 1, fechaLlegada: '', fechaSalida: '',
       carSeat: 0, babySeat: 0, boosterSeat: 0, shoppingStop: false, incluirTransporte: false,
       participantes: [{ nombre: '', edad: '' }], comentarios: ''
     };

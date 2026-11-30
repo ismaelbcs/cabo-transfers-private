@@ -1263,8 +1263,24 @@ export default function DestinationPage({ params }) {
     ? [...sameZoneHotels.slice(rotationOffset), ...sameZoneHotels.slice(0, rotationOffset)].slice(0, 6)
     : sameZoneHotels;
 
+  const puedeContinuarTransporte = Boolean(
+    activeHotelName &&
+    String(activeHotelName).trim() !== '' &&
+    fechaLlegada &&
+    String(fechaLlegada).trim() !== '' &&
+    Number(pasajeros) >= 1
+  );
+
   // Manejador para continuar al paso 2
   const handleContinue = (servicio) => {
+    if (!puedeContinuarTransporte) {
+      alert(
+        lang === 'es'
+          ? 'Por favor selecciona tu hotel, fecha de llegada y número de pasajeros para continuar.'
+          : 'Please select your hotel, arrival date, and number of passengers to continue.'
+      );
+      return;
+    }
     if (setServicioSeleccionado) setServicioSeleccionado(servicio);
     if (setReserva) {
       setReserva(prev => ({ 
@@ -2057,8 +2073,12 @@ export default function DestinationPage({ params }) {
                 type="text" 
                 value={searchTerm}
                 onChange={(e) => {
-                  setSearchTerm(e.target.value);
+                  const val = e.target.value;
+                  setSearchTerm(val);
                   setShowDropdown(true);
+                  if (!val.trim() || (activeHotelName && val !== activeHotelName)) {
+                    setActiveHotelName('');
+                  }
                 }}
                 onFocus={() => setShowDropdown(true)}
                 onBlur={() => setTimeout(() => setShowDropdown(false), 200)} 
@@ -2178,39 +2198,64 @@ export default function DestinationPage({ params }) {
             </div>
 
             {/* BOTONES DE CONTINUAR */}
-            <div className="text-center mb-4">
-              <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+            <div className="text-center mb-3">
+              <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">
                 {lang === 'es' ? 'Elige un servicio para continuar' : 'Choose a service to continue'}
               </span>
+              {!puedeContinuarTransporte && (
+                <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 inline-block mt-2">
+                  {lang === 'es'
+                    ? 'Completa Hotel, Fecha y Pasajeros para habilitar los botones'
+                    : 'Fill in Hotel, Date & Passengers to enable buttons'}
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <button 
+                type="button"
+                disabled={!puedeContinuarTransporte}
                 onClick={() => handleContinue('aeropuerto_hotel')} 
-                className="border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center justify-center hover:border-blue-900 hover:bg-slate-50 transition-colors bg-white group"
+                className={`border rounded-xl py-4 px-2 flex flex-col items-center justify-center transition-colors ${
+                  !puedeContinuarTransporte
+                    ? 'border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed'
+                    : 'border-slate-200 hover:border-blue-900 hover:bg-slate-50 bg-white group cursor-pointer'
+                }`}
               >
-                <PlaneLanding size={24} className="text-slate-400 mb-2 group-hover:text-blue-900 transition-colors" />
-                <span className="text-xs font-bold text-slate-800 text-center">
+                <PlaneLanding size={24} className={`mb-2 transition-colors ${!puedeContinuarTransporte ? 'text-slate-300' : 'text-slate-400 group-hover:text-blue-900'}`} />
+                <span className={`text-xs font-bold text-center ${!puedeContinuarTransporte ? 'text-slate-400' : 'text-slate-800'}`}>
                   {lang === 'es' ? 'Aeropuerto → Hotel' : 'Airport → Hotel'}
                 </span>
               </button>
               
               <button 
+                type="button"
+                disabled={!puedeContinuarTransporte}
                 onClick={() => handleContinue('hotel_aeropuerto')} 
-                className="border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center justify-center hover:border-blue-900 hover:bg-slate-50 transition-colors bg-white group"
+                className={`border rounded-xl py-4 px-2 flex flex-col items-center justify-center transition-colors ${
+                  !puedeContinuarTransporte
+                    ? 'border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed'
+                    : 'border-slate-200 hover:border-blue-900 hover:bg-slate-50 bg-white group cursor-pointer'
+                }`}
               >
-                <PlaneTakeoff size={24} className="text-slate-400 mb-2 group-hover:text-blue-900 transition-colors" />
-                <span className="text-xs font-bold text-slate-800 text-center">
+                <PlaneTakeoff size={24} className={`mb-2 transition-colors ${!puedeContinuarTransporte ? 'text-slate-300' : 'text-slate-400 group-hover:text-blue-900'}`} />
+                <span className={`text-xs font-bold text-center ${!puedeContinuarTransporte ? 'text-slate-400' : 'text-slate-800'}`}>
                   {lang === 'es' ? 'Hotel → Aeropuerto' : 'Hotel → Airport'}
                 </span>
               </button>
 
               <button 
+                type="button"
+                disabled={!puedeContinuarTransporte}
                 onClick={() => handleContinue('redondo')} 
-                className="col-span-2 border border-slate-200 rounded-xl py-4 px-2 flex flex-col items-center justify-center hover:border-blue-900 hover:bg-slate-50 transition-colors bg-white group"
+                className={`col-span-2 border rounded-xl py-4 px-2 flex flex-col items-center justify-center transition-colors ${
+                  !puedeContinuarTransporte
+                    ? 'border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed'
+                    : 'border-slate-200 hover:border-blue-900 hover:bg-slate-50 bg-white group cursor-pointer'
+                }`}
               >
-                <RefreshCcw size={24} className="text-slate-400 mb-2 group-hover:text-blue-900 transition-colors" />
-                <span className="text-xs font-bold text-slate-800 text-center">
+                <RefreshCcw size={24} className={`mb-2 transition-colors ${!puedeContinuarTransporte ? 'text-slate-300' : 'text-slate-400 group-hover:text-blue-900'}`} />
+                <span className={`text-xs font-bold text-center ${!puedeContinuarTransporte ? 'text-slate-400' : 'text-slate-800'}`}>
                   {lang === 'es' ? 'Viaje Redondo' : 'Round Trip'}
                 </span>
               </button>
