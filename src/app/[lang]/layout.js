@@ -37,15 +37,15 @@ export async function generateMetadata({ params }) {
 
   const iconsConfig = {
     icon: [
-      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon.ico?v=2', sizes: 'any' },
-      { url: '/android-chrome-192x192.png?v=2', sizes: '192x192', type: 'image/png' },
-      { url: '/android-chrome-512x512.png?v=2', sizes: '512x512', type: 'image/png' }
+      { url: '/favicon-32x32.png?v=3', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=3', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.ico?v=3', sizes: 'any' },
+      { url: '/android-chrome-192x192.png?v=3', sizes: '192x192', type: 'image/png' },
+      { url: '/android-chrome-512x512.png?v=3', sizes: '512x512', type: 'image/png' }
     ],
-    shortcut: ['/favicon.ico?v=2'],
+    shortcut: ['/favicon.ico?v=3'],
     apple: [
-      { url: '/apple-touch-icon.png?v=2' }
+      { url: '/apple-touch-icon.png?v=3' }
     ]
   };
 
