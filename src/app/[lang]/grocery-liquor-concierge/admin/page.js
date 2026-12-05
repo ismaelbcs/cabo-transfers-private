@@ -20,8 +20,13 @@ import {
   X,
   ArrowLeft,
   Clock,
-  MapPin
+  MapPin,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
+import GroceryBulkImporter, {
+  OpenFoodFactsPhotoModal
+} from '../../../../components/GroceryBulkImporter';
 import {
   CATEGORIES,
   loadCatalog,
@@ -52,6 +57,7 @@ export default function GroceryAdminShopperPage({ params }) {
   const [statusFilter, setStatusFilter] = useState('Todos');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [lightboxImage, setLightboxImage] = useState(null);
+  const [photoSearchProduct, setPhotoSearchProduct] = useState(null);
 
   // Catalog form
   const [editingId, setEditingId] = useState(null);
@@ -385,6 +391,19 @@ export default function GroceryAdminShopperPage({ params }) {
           >
             <Package size={16} />
             Catálogo Fijo ({catalog.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('carga_masiva')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+              activeTab === 'carga_masiva'
+                ? 'bg-[#0F2942] text-white shadow'
+                : 'bg-[#FAF8F5] text-slate-600 hover:bg-[#EFEAE2]'
+            }`}
+          >
+            <Upload size={16} />
+            Carga Masiva (CSV / Excel)
           </button>
 
           <button
@@ -910,11 +929,17 @@ export default function GroceryAdminShopperPage({ params }) {
               <div className="divide-y divide-[#F0EAE1]">
                 {catalog.map((item) => (
                   <div key={item.id} className="py-3.5 flex items-center gap-3">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-12 h-12 rounded-xl object-cover border border-[#E8E2D9] shrink-0"
-                    />
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-12 h-12 rounded-xl object-cover border border-[#E8E2D9] shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-dashed border-[#D8CFC2] flex items-center justify-center text-slate-400 shrink-0">
+                        <ImageIcon size={18} />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-bold uppercase text-[#C86D51]">
@@ -930,6 +955,17 @@ export default function GroceryAdminShopperPage({ params }) {
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {!item.image && (
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSearchProduct(item)}
+                          className="inline-flex items-center gap-1 bg-amber-50 hover:bg-[#0F2942] text-amber-900 hover:text-white border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition"
+                          title="Buscar foto automáticamente en Open Food Facts"
+                        >
+                          <Sparkles size={13} />
+                          Buscar foto automáticamente
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleEditCatalogProduct(item)}
@@ -952,6 +988,14 @@ export default function GroceryAdminShopperPage({ params }) {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ==================== TAB: CARGA MASIVA CSV / EXCEL ==================== */}
+        {activeTab === 'carga_masiva' && (
+          <GroceryBulkImporter
+            existingCatalog={catalog}
+            onImportComplete={(updatedCatalog) => setCatalog(updatedCatalog)}
+          />
         )}
 
         {/* ==================== TAB 3: ARTÍCULOS CUSTOM MÁS PEDIDOS ==================== */}
@@ -1015,6 +1059,20 @@ export default function GroceryAdminShopperPage({ params }) {
           </div>
         )}
       </main>
+
+      {/* MODAL OPEN FOOD FACTS PARA PRODUCTOS SIN FOTO DEL CATÁLOGO */}
+      {photoSearchProduct && (
+        <OpenFoodFactsPhotoModal
+          product={photoSearchProduct}
+          onSelectPhoto={async (imgUrl) => {
+            const updated = { ...photoSearchProduct, image: imgUrl };
+            const nextCat = await upsertCatalogItem(updated);
+            setCatalog(nextCat);
+            setPhotoSearchProduct(null);
+          }}
+          onClose={() => setPhotoSearchProduct(null)}
+        />
+      )}
 
       {/* LIGHTBOX PARA VER FOTO AMPLIADA QUE SUBIÓ EL CLIENTE */}
       {lightboxImage && (

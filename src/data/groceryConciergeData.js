@@ -576,6 +576,65 @@ export async function upsertCatalogItem(item) {
   return next;
 }
 
+export async function bulkUpsertCatalogItems(incomingItems) {
+  const current = await loadCatalog();
+  const next = [...current];
+  let createdCount = 0;
+  let updatedCount = 0;
+
+  for (const raw of incomingItems) {
+    const normName = String(raw.name || '').trim().toLowerCase();
+    const normStore = String(raw.store || 'costco').trim().toLowerCase();
+    if (!normName) continue;
+
+    const existingIdx = next.findIndex(
+      (p) =>
+        String(p.name || '').trim().toLowerCase() === normName &&
+        String(p.store || '').trim().toLowerCase() === normStore
+    );
+
+    if (existingIdx >= 0) {
+      const existing = next[existingIdx];
+      const updated = {
+        ...existing,
+        priceUsd: Number(raw.priceUsd) || existing.priceUsd,
+        brand: raw.brand?.trim() || existing.brand,
+        size: raw.size?.trim() || existing.size,
+        category: raw.category?.trim() || existing.category,
+        image: raw.image?.trim() || existing.image
+      };
+      next[existingIdx] = updated;
+      updatedCount += 1;
+      try {
+        await setDoc(doc(db, 'grocery_catalog', updated.id), updated);
+      } catch {}
+    } else {
+      const newItem = {
+        id: raw.id || `bulk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        store: normStore,
+        category: raw.category?.trim() || 'Snacks & Pantry',
+        brand: raw.brand?.trim() || 'Generic',
+        name: raw.name.trim(),
+        size: raw.size?.trim() || '1 Unit',
+        priceUsd: Number(raw.priceUsd) || 10,
+        popularInCabo: Boolean(raw.popularInCabo),
+        orderCount: 0,
+        image: raw.image?.trim() || ''
+      };
+      next.unshift(newItem);
+      createdCount += 1;
+      try {
+        await setDoc(doc(db, 'grocery_catalog', newItem.id), newItem);
+      } catch {}
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LS_CATALOG_KEY, JSON.stringify(next));
+  }
+  return { catalog: next, createdCount, updatedCount };
+}
+
 export async function deleteCatalogItem(itemId) {
   const current = await loadCatalog();
   const next = current.filter((p) => p.id !== itemId);
