@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import * as XLSX from 'xlsx';
 import {
   Upload,
   Download,
@@ -53,66 +54,63 @@ function normalizeCategory(raw) {
   return exact || 'Snacks & Pantry';
 }
 
-// ================= PARSER CSV ROBUSTO (SOPORTA COMILLAS Y UTF-8) =================
-function parseCSVLine(line) {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ',' && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-    } else {
-      current += ch;
-    }
-  }
-  result.push(current.trim());
-  return result;
+// ================= PARSER UNIVERSAL (EXCEL .XLSX / .XLS Y CSV COMA O PUNTO Y COMA) =================
+function normalizeHeaderCell(val) {
+  return String(val || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
 }
 
-function parseCSVText(text, convertMxnToUsd = false, mxnRate = 19.5) {
-  const cleanText = text.replace(/^\uFEFF/, ''); // Quitar BOM UTF-8 si existe
-  const lines = cleanText.split(/\r?\n/).filter((l) => l.trim() !== '');
-  if (lines.length < 2) return [];
+function parseMatrixRows(matrix, convertMxnToUsd = false, mxnRate = 19.5) {
+  if (!Array.isArray(matrix) || matrix.length < 2) return [];
 
-  const headers = parseCSVLine(lines[0]).map((h) =>
-    h
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-  );
+  // Buscar la fila de encabezados dentro de las primeras 10 filas (por si el Excel tiene título arriba)
+  let headerRowIndex = -1;
+  let colIdx = { name: -1, brand: -1, size: -1, store: -1, category: -1, price: -1, image: -1 };
 
-  const colIdx = {
-    name: headers.findIndex((h) => ['name_en', 'name', 'nombre', 'producto'].includes(h)),
-    brand: headers.findIndex((h) => ['brand', 'marca'].includes(h)),
-    size: headers.findIndex((h) => ['size', 'tamano', 'presentacion', 'peso'].includes(h)),
-    store: headers.findIndex((h) => ['store', 'tienda'].includes(h)),
-    category: headers.findIndex((h) => ['category', 'categoria'].includes(h)),
-    price: headers.findIndex((h) =>
-      ['price_usd', 'price', 'precio', 'precio estimado', 'precio_usd'].includes(h)
-    ),
-    image: headers.findIndex((h) => ['image_url', 'image', 'imagen', 'foto'].includes(h))
-  };
+  for (let r = 0; r < Math.min(10, matrix.length); r++) {
+    const normalized = (matrix[r] || []).map(normalizeHeaderCell);
+    const nIdx = normalized.findIndex((h) => ['name_en', 'name', 'nombre', 'producto', 'articulo'].includes(h));
+    const pIdx = normalized.findIndex((h) =>
+      ['price_usd', 'price', 'precio', 'precio estimado', 'precio_usd', 'precio mxn'].includes(h) ||
+      h.includes('precio') ||
+      h.includes('price')
+    );
+
+    if (nIdx >= 0 && pIdx >= 0) {
+      headerRowIndex = r;
+      colIdx = {
+        name: nIdx,
+        brand: normalized.findIndex((h) => ['brand', 'marca'].includes(h)),
+        size: normalized.findIndex((h) => ['size', 'tamano', 'presentacion', 'peso'].includes(h)),
+        store: normalized.findIndex((h) => ['store', 'tienda'].includes(h)),
+        category: normalized.findIndex((h) => ['category', 'categoria'].includes(h)),
+        price: pIdx,
+        image: normalized.findIndex((h) => ['image_url', 'image', 'imagen', 'foto'].includes(h))
+      };
+      break;
+    }
+  }
+
+  if (headerRowIndex < 0) return [];
 
   const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = parseCSVLine(lines[i]);
-    const rawName = colIdx.name >= 0 ? cols[colIdx.name] : cols[0];
-    const rawPriceStr = colIdx.price >= 0 ? cols[colIdx.price] : '';
-    const cleanedPrice = Number(String(rawPriceStr || '').replace(/[^0-9.]/g, ''));
+  for (let i = headerRowIndex + 1; i < matrix.length; i++) {
+    const cols = matrix[i] || [];
+    const rawName = String(cols[colIdx.name] ?? '').trim();
+    const rawPriceVal = cols[colIdx.price];
+    const cleanedPrice =
+      typeof rawPriceVal === 'number'
+        ? rawPriceVal
+        : Number(String(rawPriceVal ?? '').replace(/[^0-9.]/g, ''));
 
-    // Ignorar filas de totales, resúmenes o encabezados secundarios sin precio numérico
+    // Ignorar filas de totales, resúmenes o sin precio numérico válido
     if (!rawName || !cleanedPrice || isNaN(cleanedPrice) || cleanedPrice <= 0) continue;
-    if (rawName.toUpperCase().startsWith('TOTAL')) continue;
+    if (rawName.toUpperCase().startsWith('TOTAL') || rawName.toUpperCase().startsWith('CATÁLOGO') || rawName.toUpperCase().startsWith('CATALOGO')) {
+      continue;
+    }
 
     const finalPriceUsd = convertMxnToUsd
       ? Number((cleanedPrice / (Number(mxnRate) || 19.5)).toFixed(2))
@@ -120,13 +118,13 @@ function parseCSVText(text, convertMxnToUsd = false, mxnRate = 19.5) {
 
     rows.push({
       _rowId: `row-${i}-${Date.now()}`,
-      name: rawName.trim(),
-      brand: (colIdx.brand >= 0 ? cols[colIdx.brand] : '') || 'Kirkland Signature',
-      size: (colIdx.size >= 0 ? cols[colIdx.size] : '') || '1 Unit',
+      name: rawName,
+      brand: String((colIdx.brand >= 0 ? cols[colIdx.brand] : '') ?? '').trim() || 'Kirkland Signature',
+      size: String((colIdx.size >= 0 ? cols[colIdx.size] : '') ?? '').trim() || '1 Unit',
       store: normalizeStore(colIdx.store >= 0 ? cols[colIdx.store] : 'Costco'),
       category: normalizeCategory(colIdx.category >= 0 ? cols[colIdx.category] : ''),
       priceUsd: finalPriceUsd,
-      image: (colIdx.image >= 0 ? cols[colIdx.image] : '') || ''
+      image: String((colIdx.image >= 0 ? cols[colIdx.image] : '') ?? '').trim()
     });
   }
   return rows;
@@ -304,6 +302,7 @@ export default function GroceryBulkImporter({ existingCatalog = [], onImportComp
   const [mxnRate, setMxnRate] = useState(19.5);
   const [saving, setSaving] = useState(false);
   const [resultBanner, setResultBanner] = useState(null);
+  const [uploadError, setUploadError] = useState('');
   const [photoModalRow, setPhotoModalRow] = useState(null);
 
   const handleDownloadTemplate = () => {
@@ -320,14 +319,38 @@ export default function GroceryBulkImporter({ existingCatalog = [], onImportComp
     const file = e.target.files?.[0];
     if (!file) return;
     setResultBanner(null);
+    setUploadError('');
 
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const text = String(ev.target?.result || '');
-      const parsed = parseCSVText(text, convertMxn, mxnRate);
-      setPreviewRows(parsed);
+      try {
+        const data = new Uint8Array(ev.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        let allParsed = [];
+
+        // Recorrer todas las hojas del Excel/CSV para extraer productos válidos
+        for (const sheetName of workbook.SheetNames) {
+          const sheet = workbook.Sheets[sheetName];
+          const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const parsed = parseMatrixRows(matrix, convertMxn, mxnRate);
+          if (parsed.length > 0) {
+            allParsed = allParsed.concat(parsed);
+          }
+        }
+
+        if (allParsed.length === 0) {
+          setUploadError(
+            'No se encontraron productos válidos en el archivo. Verifica que tenga columnas de Nombre y Precio (ej. Nombre, Marca, Tamaño, Tienda, Categoría, Precio estimado).'
+          );
+        } else {
+          setPreviewRows(allParsed);
+        }
+      } catch (err) {
+        setUploadError('No se pudo leer el archivo. Asegúrate de que sea un archivo Excel (.xlsx / .xls) o .csv válido.');
+      }
     };
-    reader.readAsText(file, 'UTF-8');
+    reader.readAsArrayBuffer(file);
+    e.target.value = '';
   };
 
   const isDuplicateInCatalog = (row) => {
@@ -431,20 +454,27 @@ export default function GroceryBulkImporter({ existingCatalog = [], onImportComp
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#D8CFC2] hover:border-[#C86D51] rounded-2xl p-6 bg-[#FAF8F5] cursor-pointer transition">
               <Upload size={28} className="text-[#C86D51] mb-2" />
               <span className="text-sm font-black text-[#0F2942]">
-                Haz clic para seleccionar tu archivo .CSV
+                Haz clic para seleccionar tu archivo Excel (.xlsx) o .CSV
               </span>
               <span className="text-xs text-slate-500 mt-1">
-                (En Excel: Archivo → Guardar como → CSV UTF-8)
+                Soporta directamente archivos de Excel (.xlsx, .xls) y .csv
               </span>
               <input
                 type="file"
-                accept=".csv,text/csv"
+                accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                 onChange={handleFileUpload}
                 className="hidden"
               />
             </label>
           </div>
         </div>
+
+        {uploadError && (
+          <div className="mt-5 bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <AlertCircle size={20} className="shrink-0 text-red-600" />
+            <span>{uploadError}</span>
+          </div>
+        )}
 
         {resultBanner && (
           <div className="mt-5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 flex items-center gap-3 text-sm font-bold">
