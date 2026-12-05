@@ -734,6 +734,42 @@ export default function Home() {
       {paso === 1 && (
         <div className="pt-12 pb-24 bg-slate-50 relative z-20 space-y-20">
 
+          {/* 🍾 SECCIÓN DESTACADA: GROCERY & LIQUOR CONCIERGE (ENLACE DIRECTO) */}
+          <div className="max-w-7xl mx-auto px-4 animate-fade-in">
+            <Link
+              href={`/${lang}/grocery-liquor-concierge`}
+              className="group block bg-[#FAF8F5] hover:bg-white rounded-[2rem] border border-[#E8E2D9] hover:border-[#C86D51]/60 shadow-[0_8px_30px_rgba(15,41,66,0.05)] hover:shadow-[0_16px_45px_rgba(15,41,66,0.10)] overflow-hidden transition-all duration-300"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 p-8 md:p-12">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#C86D51] bg-white border border-[#E8E2D9] px-3.5 py-1 rounded-full mb-4">
+                    {lang === 'es' ? 'Nuevo Servicio VIP en Los Cabos' : 'New Los Cabos Villa & Resort Service'}
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-black text-[#0F2942] tracking-tight leading-tight group-hover:text-[#193C5E] transition-colors">
+                    Grocery &amp; Liquor Concierge
+                  </h2>
+                  <p className="text-slate-600 text-base md:text-lg font-medium mt-3 leading-relaxed max-w-2xl">
+                    {lang === 'es'
+                      ? 'Surtido privado de supermercado y licorería desde Costco, Walmart y vinos/tequilas premium, entregado frío y listo en tu villa o resort antes de tu llegada.'
+                      : 'Pre-stock your Cabo villa, Airbnb, or resort from Costco, Walmart, and top-shelf liquor stores — chilled and delivered before you arrive.'}
+                  </p>
+                  <div className="mt-6 inline-flex items-center gap-2 bg-[#0F2942] group-hover:bg-[#C86D51] text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-md transition-colors">
+                    <span>{lang === 'es' ? 'Explorar Catálogo y Ordenar' : 'Shop Grocery & Liquor Concierge'}</span>
+                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+                <div className="lg:col-span-5 h-56 lg:h-full min-h-[240px] relative overflow-hidden bg-[#0F2942]">
+                  <img
+                    src="https://images.unsplash.com/photo-1516535794938-6063878f08cc?auto=format&fit=crop&w=900&q=80"
+                    alt="Cabo Grocery & Liquor Concierge"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F2942]/60 via-transparent to-transparent" />
+                </div>
+              </div>
+            </Link>
+          </div>
+
           <FeaturedTours t={t} lang={lang} />
 
           {/* 🌟 SECCIÓN SEO 1: TEXTO + IMAGEN DERECHA 🌟 */}

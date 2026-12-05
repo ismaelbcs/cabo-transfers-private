@@ -29,6 +29,7 @@ export default function sitemap() {
     '/yachts/la-dolce-vita', // Yate 57ft La Dolce Vita con Barra Libre y Snorkel
     '/yachts/neoprene', // Superyate 108ft Mangusta Negro Mate Neoprene
     '/yachts/baja-therapy', // Pontón de Lujo Doble Piso 30ft Baja Therapy
+    '/grocery-liquor-concierge', // Cabo Grocery & Liquor Delivery Concierge
     '/agencies', // Portal para agencias de viajes
     '/terms-and-conditions',
     '/privacy-policy',
