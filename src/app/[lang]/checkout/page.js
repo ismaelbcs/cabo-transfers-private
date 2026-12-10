@@ -106,8 +106,8 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
   // Variables regulares
   const hotelDestino = item.config?.hotelId || 'N/A';
   const pasajeros = item.config?.pasajeros || '1';
-  const fechaLlegada = item.config?.fechaLlegada || item.config?.fecha || item.config?.fechaTour || item.detalles?.fecha || 'N/A';
-  const fechaSalida = item.config?.fechaSalida || item.config?.fechaRegreso || item.detalles?.fechaRegreso || item.detalles?.fechaSalida || 'N/A';
+  const fechaLlegada = item.flightInfo?.fechaLlegada || item.config?.fechaLlegada || item.config?.fecha || item.config?.fechaTour || item.detalles?.fecha || 'N/A';
+  const fechaSalida = item.flightInfo?.fechaSalida || item.config?.fechaSalida || item.config?.fechaRegreso || item.detalles?.fechaRegreso || item.detalles?.fechaSalida || 'N/A';
   const aerolineaLlegada = item.flightInfo?.aerolinea ? `${item.flightInfo.aerolinea} (Vuelo: ${item.flightInfo.vuelo || 'N/A'})` : 'N/A';
   const horaLlegada = item.flightInfo?.hora || 'N/A';
   const aerolineaSalida = item.flightInfo?.aerolineaSalida ? `${item.flightInfo.aerolineaSalida} (Vuelo: ${item.flightInfo.vueloSalida || 'N/A'})` : 'N/A';
@@ -156,10 +156,10 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Pasajeros Totales:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${pasajeros}</td></tr>
               ${extrasRowHTML}
               ${comentariosItemRowHTML}
-              ${fechaLlegada !== 'N/A' && fechaLlegada ? `<tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha del Servicio:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaLlegada}</td></tr>` : ''}
-              ${fechaSalida !== 'N/A' && fechaSalida ? `<tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Regreso:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>` : ''}
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Llegada:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaLlegada}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Aerolínea Llegada:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${aerolineaLlegada}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hora Llegada Vuelo:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaLlegada}</td></tr>
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Salida:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Aerolínea Salida:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${aerolineaSalida}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hora Salida Vuelo:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaSalida}</td></tr>
               <tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora Pick-Up / Servicio:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaPickUp}</td></tr>
@@ -243,6 +243,7 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
   const pasajeros = item.config?.pasajeros || item.extrasEspeciales?.cenaPax || item.extrasEspeciales?.hotelPax || item.extrasEspeciales?.golfPax || item.extrasEspeciales?.nightlifePax || item.config?.hhPax || 'N/A';
   
   const fechaServicio = 
+    item.flightInfo?.fechaLlegada ||
     item.config?.fechaLlegada || 
     item.config?.fecha || 
     item.config?.fechaTour || 
@@ -259,6 +260,7 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
     'N/A';
 
   const fechaRegreso = 
+    item.flightInfo?.fechaSalida ||
     item.config?.fechaSalida || 
     item.config?.fechaRegreso || 
     item.detalles?.fechaRegreso || 
@@ -1022,7 +1024,11 @@ export default function CheckoutPage({ params }) {
                         <h3 className="text-sm font-bold text-[#1e3a8a] flex items-center gap-2 mb-4">
                           <Plane className="rotate-90 text-blue-600" size={18} /> {isEs ? 'Vuelo de Llegada al Aeropuerto (SJD)' : 'Arrival Flight to Airport (SJD)'}
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                          <div className="flex flex-col">
+                            <label className="text-[12px] font-semibold text-slate-700 mb-1.5">{isEs ? 'Fecha de Llegada' : 'Arrival Date'}</label>
+                            <input type="date" value={vuelosData[idx]?.fechaLlegada ?? item.config?.fechaLlegada ?? ''} onChange={(e) => handleVueloChange(idx, 'fechaLlegada', e.target.value)} className="w-full p-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 text-slate-700 font-medium text-sm transition-all shadow-sm" />
+                          </div>
                           <div className="flex flex-col">
                             <label className="text-[12px] font-semibold text-slate-700 mb-1.5">{isEs ? 'Aerolínea' : 'Airline'}</label>
                             <input type="text" value={vuelosData[idx]?.aerolinea || ''} onChange={(e) => handleVueloChange(idx, 'aerolinea', e.target.value)} placeholder={isEs ? "Ej. American Airlines" : "E.g. American Airlines"} className="w-full p-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 text-slate-700 font-medium text-sm transition-all shadow-sm" />
@@ -1045,7 +1051,11 @@ export default function CheckoutPage({ params }) {
                         <h3 className="text-sm font-bold text-amber-900 flex items-center gap-2 mb-4">
                           <Plane className="-rotate-45 text-amber-600" size={18} /> {isEs ? 'Vuelo de Salida desde Aeropuerto (SJD)' : 'Departure Flight from Airport (SJD)'}
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+                          <div className="flex flex-col">
+                            <label className="text-[12px] font-semibold text-slate-700 mb-1.5">{isEs ? 'Fecha de Salida' : 'Departure Date'}</label>
+                            <input type="date" value={vuelosData[idx]?.fechaSalida ?? item.config?.fechaSalida ?? item.config?.fechaRegreso ?? ''} onChange={(e) => handleVueloChange(idx, 'fechaSalida', e.target.value)} className="w-full p-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600 text-slate-700 font-medium text-sm transition-all shadow-sm" />
+                          </div>
                           <div className="flex flex-col">
                             <label className="text-[12px] font-semibold text-slate-700 mb-1.5">{isEs ? 'Aerolínea' : 'Airline'}</label>
                             <input type="text" value={vuelosData[idx]?.aerolineaSalida || ''} onChange={(e) => handleVueloChange(idx, 'aerolineaSalida', e.target.value)} placeholder={isEs ? "Ej. Delta" : "E.g. Delta"} className="w-full p-3 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600 text-slate-700 font-medium text-sm transition-all shadow-sm" />
