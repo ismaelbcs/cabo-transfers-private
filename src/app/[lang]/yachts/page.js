@@ -490,6 +490,10 @@ export default function YachtsPage({ params }) {
 
   // Manejar adición al Carrito del combo
   const handleAddToCart = () => {
+    if (!charterFecha) {
+      alert(isEs ? 'Por favor selecciona una fecha para tu chárter privado.' : 'Please select a date for your private yacht charter.');
+      return;
+    }
     agregarAlCombo({
       id: `yacht-capella-${Date.now()}`,
       titulo: isEs ? `Chárter en Yate Capella 116ft (${paqueteSeleccionado.nameEs})` : `Capella 116ft Yacht Charter (${paqueteSeleccionado.nameEn})`,

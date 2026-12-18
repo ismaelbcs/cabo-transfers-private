@@ -16,7 +16,55 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { doc, setDoc, collection, addDoc, updateDoc, query, where, getDocs } from "firebase/firestore";
 import { db } from '../../../firebase';
 import { sendEmail } from '../../../utils/sendEmail';
+import { obtenerSiguienteFolioCPT } from '../../../utils/reservationCounter';
 import PhoneInputWithCountry from '../../../components/PhoneInputWithCountry';
+
+// =========================================================
+// HELPER: EXTRAER FECHA PRINCIPAL DE CUALQUIER SERVICIO
+// =========================================================
+const extraerFechaServicioItem = (item, flightOverride = {}) => {
+  return (
+    flightOverride?.fechaServicio ||
+    flightOverride?.fechaLlegada ||
+    item?.flightInfo?.fechaServicio ||
+    item?.flightInfo?.fechaLlegada ||
+    item?.config?.charterDate ||
+    item?.config?.cenaFecha ||
+    item?.config?.golfFecha ||
+    item?.config?.nightlifeFecha ||
+    item?.config?.hotelFecha ||
+    item?.config?.fechaTour ||
+    item?.config?.fecha ||
+    item?.config?.fechaLlegada ||
+    item?.detalles?.fecha ||
+    item?.fecha ||
+    ''
+  );
+};
+
+const extraerFechaLlegadaItem = (item, flightOverride = {}, cliente = {}) => {
+  return (
+    flightOverride?.fechaLlegada ||
+    cliente?.fechaLlegadaViaje ||
+    item?.flightInfo?.fechaLlegada ||
+    item?.config?.fechaLlegada ||
+    extraerFechaServicioItem(item, flightOverride) ||
+    ''
+  );
+};
+
+const extraerFechaRegresoItem = (item, flightOverride = {}, cliente = {}) => {
+  return (
+    flightOverride?.fechaSalida ||
+    cliente?.fechaRegresoViaje ||
+    item?.flightInfo?.fechaSalida ||
+    item?.config?.fechaSalida ||
+    item?.config?.fechaRegreso ||
+    item?.detalles?.fechaRegreso ||
+    item?.detalles?.fechaSalida ||
+    ''
+  );
+};
 
 // =========================================================
 // HELPER: EXTRAER EXTRAS SOLICITADOS (CAR SEAT, BABY SEAT, BOOSTER, SHOPPING STOP, ETC.)
@@ -90,29 +138,31 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
   
   if (isSpecial) {
      if (item.detalles) {
-         hotelOrigen = item.detalles.origen || 'N/A';
-         destino = item.detalles.campoGolf || item.detalles.restaurante || item.detalles.destino || 'N/A';
-         paxEspecial = item.detalles.pasajeros || 'N/A';
-         fechaEspecial = item.detalles.fecha || 'N/A';
-         horaIdaEspecial = item.detalles.horaIda || 'N/A';
-         horaRegresoEspecial = item.detalles.horaRegreso || 'N/A';
+         hotelOrigen = item.detalles.origen || item.detalles.hotelOrigen || 'N/A';
+         if (hotelOrigen !== 'N/A' && hotelOrigen.includes('|')) hotelOrigen = hotelOrigen.split('|')[0];
+         destino = item.detalles.embarcacion || item.detalles.campoGolf || item.detalles.restaurante || item.detalles.destino || item.titulo || 'N/A';
+         paxEspecial = item.detalles.pasajeros || item.pasajeros || item.config?.guests || item.config?.pasajeros || 'N/A';
+         fechaEspecial = extraerFechaServicioItem(item) || 'N/A';
+         horaIdaEspecial = item.detalles.horaIda || item.config?.hotelPickupTime || item.horario || 'N/A';
+         horaRegresoEspecial = item.detalles.horaRegreso || item.detalles.horaVuelta || item.config?.marinaReturnTime || 'N/A';
      } else if (item.config) {
          hotelOrigen = item.config.transportHotel || item.config.cenaOrigen || item.config.golfOrigen || item.config.nightlifeOrigen || item.config.hotelOrigen || item.config.hotelId || 'N/A';
          if (hotelOrigen !== 'N/A' && hotelOrigen.includes('|')) hotelOrigen = hotelOrigen.split('|')[0];
          
          destino = item.config.yachtName || item.config.cenaRestauranteNombre || item.config.golfLugarNombre || item.config.golfNombre || item.config.nightlifeLugarNombre || item.config.hotelLugarNombre || item.config.hotelNombre || item.config.destino || 'N/A';
          paxEspecial = item.config.guests || item.config.cenaPax || item.config.golfPax || item.config.nightlifePax || item.config.hotelPax || item.config.pasajeros || 'N/A';
-         fechaEspecial = item.config.charterDate || item.config.cenaFecha || item.config.golfFecha || item.config.nightlifeFecha || item.config.hotelFecha || item.config.fechaLlegada || 'N/A';
+         fechaEspecial = extraerFechaServicioItem(item) || 'N/A';
          horaIdaEspecial = item.config.hotelPickupTime || item.config.cenaHora || item.config.golfHora || item.config.nightlifeHora || item.config.hotelHora || item.config.horaLlegada || item.config.horaPickUp || 'N/A';
          horaRegresoEspecial = item.config.marinaReturnTime || item.config.cenaHoraRegreso || item.config.golfHoraRegreso || item.config.nightlifeHoraRegreso || 'N/A';
      }
   }
 
-  // Variables regulares
-  const hotelDestino = item.config?.hotelId || 'N/A';
-  const pasajeros = item.config?.pasajeros || '1';
-  const fechaLlegada = item.flightInfo?.fechaLlegada || item.config?.fechaLlegada || item.config?.fecha || item.config?.fechaTour || item.detalles?.fecha || 'N/A';
-  const fechaSalida = item.flightInfo?.fechaSalida || item.config?.fechaSalida || item.config?.fechaRegreso || item.detalles?.fechaRegreso || item.detalles?.fechaSalida || 'N/A';
+  // Variables regulares y fechas obligatorias de viaje/servicio
+  const hotelDestino = item.config?.hotelId || item.config?.comentarios || 'N/A';
+  const pasajeros = item.config?.pasajeros || item.pasajeros || '1';
+  const fechaServicioPrincipal = extraerFechaServicioItem(item) || extraerFechaLlegadaItem(item, {}, datosCliente) || 'N/A';
+  const fechaLlegada = extraerFechaLlegadaItem(item, {}, datosCliente) || 'N/A';
+  const fechaSalida = extraerFechaRegresoItem(item, {}, datosCliente) || 'N/A';
   const aerolineaLlegada = item.flightInfo?.aerolinea ? `${item.flightInfo.aerolinea} (Vuelo: ${item.flightInfo.vuelo || 'N/A'})` : 'N/A';
   const horaLlegada = item.flightInfo?.hora || 'N/A';
   const aerolineaSalida = item.flightInfo?.aerolineaSalida ? `${item.flightInfo.aerolineaSalida} (Vuelo: ${item.flightInfo.vueloSalida || 'N/A'})` : 'N/A';
@@ -151,7 +201,9 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Pax:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${paxEspecial}</td></tr>
               ${extrasRowHTML}
               ${comentariosItemRowHTML}
-              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${fechaEspecial}</td></tr>
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha del Servicio / Actividad:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaEspecial}</td></tr>
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Llegada:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaLlegada}</td></tr>
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Regreso / Salida:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>
               <tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora de recogida:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaIdaEspecial}</td></tr>
               ${horaRegresoEspecial !== 'N/A' && horaRegresoEspecial ? `<tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora de regreso:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaRegresoEspecial}</td></tr>` : ''}
             </table>
@@ -161,10 +213,11 @@ const generarHtmlCorreoAdmin = (item, datosCliente, numConfirmacion) => {
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Pasajeros Totales:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${pasajeros}</td></tr>
               ${extrasRowHTML}
               ${comentariosItemRowHTML}
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha del Servicio:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaServicioPrincipal}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Llegada:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaLlegada}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Aerolínea Llegada:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${aerolineaLlegada}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hora Llegada Vuelo:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaLlegada}</td></tr>
-              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Salida:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>
+              <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Fecha de Regreso / Salida:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${fechaSalida}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Aerolínea Salida:</td><td style="color: #1e293b; font-size: 14px; font-weight: 700; text-align: right; width: 60%; padding-bottom: 14px;">${aerolineaSalida}</td></tr>
               <tr><td style="color: #64748b; font-size: 14px; width: 40%; padding-bottom: 14px;">Hora Salida Vuelo:</td><td style="color: #1e3a8a; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaSalida}</td></tr>
               <tr><td style="color: #ea580c; font-size: 14px; font-weight: 800; width: 40%; padding-bottom: 14px;">Hora Pick-Up / Servicio:</td><td style="color: #ea580c; font-size: 14px; font-weight: 800; text-align: right; width: 60%; padding-bottom: 14px;">${horaPickUp}</td></tr>
@@ -247,33 +300,9 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
   const hotel = item.config?.hotelId || item.config?.transportHotel || item.extrasEspeciales?.hotelOrigen || item.extrasEspeciales?.cenaOrigen || item.extrasEspeciales?.golfOrigen || item.extrasEspeciales?.nightlifeOrigen || 'N/A';
   const pasajeros = item.config?.guests || item.config?.pasajeros || item.extrasEspeciales?.cenaPax || item.extrasEspeciales?.hotelPax || item.extrasEspeciales?.golfPax || item.extrasEspeciales?.nightlifePax || item.config?.hhPax || 'N/A';
 
-  const fechaServicio = 
-    item.flightInfo?.fechaLlegada ||
-    item.config?.fechaLlegada || 
-    item.config?.charterDate || 
-    item.config?.fecha || 
-    item.config?.fechaTour || 
-    item.detalles?.fecha || 
-    item.config?.cenaFecha || 
-    item.config?.golfFecha || 
-    item.config?.nightlifeFecha || 
-    item.config?.hotelFecha || 
-    item.extrasEspeciales?.fecha || 
-    item.extrasEspeciales?.cenaFecha || 
-    item.extrasEspeciales?.hotelFecha || 
-    item.extrasEspeciales?.golfFecha || 
-    item.extrasEspeciales?.nightlifeFecha || 
-    'N/A';
-
-  const fechaRegreso = 
-    item.flightInfo?.fechaSalida ||
-    item.config?.fechaSalida || 
-    item.config?.fechaRegreso || 
-    item.detalles?.fechaRegreso || 
-    item.detalles?.fechaSalida || 
-    item.extrasEspeciales?.fechaRegreso || 
-    item.extrasEspeciales?.fechaSalida || 
-    'N/A';
+  const fechaServicio = extraerFechaServicioItem(item) || extraerFechaLlegadaItem(item, {}, datosCliente) || 'N/A';
+  const fechaLlegadaCliente = extraerFechaLlegadaItem(item, {}, datosCliente) || 'N/A';
+  const fechaRegreso = extraerFechaRegresoItem(item, {}, datosCliente) || 'N/A';
 
   const pickup = 
     item.flightInfo?.horaPickUp || 
@@ -377,7 +406,11 @@ const generarHtmlCorreoCliente = (item, datosCliente, numConfirmacion, lang) => 
                 <td style="padding: 10px 0; font-size: 14px; color: #64748b; width: 40%;">${labelFechaServicio}</td>
                 <td style="padding: 10px 0; font-size: 14px; font-weight: 600; color: #1e293b; width: 60%; text-align: right;">${fechaServicio}</td>
               </tr>` : ''}
-              ${(esRedondo || (fechaRegreso !== 'N/A' && fechaRegreso)) && fechaRegreso !== 'N/A' && fechaRegreso ? `<tr style="border-bottom: 1px solid #f8fafc;">
+              ${fechaLlegadaCliente !== 'N/A' && fechaLlegadaCliente ? `<tr style="border-bottom: 1px solid #f8fafc;">
+                <td style="padding: 10px 0; font-size: 14px; color: #64748b; width: 40%;">${isEs ? 'Fecha de Llegada:' : 'Arrival Date:'}</td>
+                <td style="padding: 10px 0; font-size: 14px; font-weight: 600; color: #1e293b; width: 60%; text-align: right;">${fechaLlegadaCliente}</td>
+              </tr>` : ''}
+              ${fechaRegreso !== 'N/A' && fechaRegreso ? `<tr style="border-bottom: 1px solid #f8fafc;">
                 <td style="padding: 10px 0; font-size: 14px; color: #64748b; width: 40%;">${labelFechaRegreso}</td>
                 <td style="padding: 10px 0; font-size: 14px; font-weight: 600; color: #1e293b; width: 60%; text-align: right;">${fechaRegreso}</td>
               </tr>` : ''}
@@ -459,6 +492,8 @@ export default function CheckoutPage({ params }) {
     lada: isEs ? '+52' : '+1',
     pais: isEs ? 'México' : 'United States',
     paisCode: isEs ? 'MX' : 'US',
+    fechaLlegadaViaje: '',
+    fechaRegresoViaje: '',
     notas: '', paymentMethod: 'paypal'
   });
 
@@ -484,6 +519,35 @@ export default function CheckoutPage({ params }) {
   };
 
   const [cuponesAplicados, setCuponesAplicados] = useState([]);
+
+  // Prellenar automáticamente Fecha de Llegada y Fecha de Regreso si algún servicio del carrito ya las trae
+  useEffect(() => {
+    if (!combo || combo.length === 0) return;
+    setFormData((prev) => {
+      let llegadaDetectada = prev.fechaLlegadaViaje;
+      let regresoDetectado = prev.fechaRegresoViaje;
+
+      for (let i = 0; i < combo.length; i++) {
+        const it = combo[i];
+        const v = vuelosData[i] || {};
+        if (!llegadaDetectada) {
+          llegadaDetectada = v.fechaLlegada || it?.config?.fechaLlegada || extraerFechaServicioItem(it, v) || '';
+        }
+        if (!regresoDetectado) {
+          regresoDetectado = v.fechaSalida || it?.config?.fechaSalida || it?.config?.fechaRegreso || it?.detalles?.fechaRegreso || '';
+        }
+      }
+
+      if (llegadaDetectada === prev.fechaLlegadaViaje && regresoDetectado === prev.fechaRegresoViaje) {
+        return prev;
+      }
+      return {
+        ...prev,
+        fechaLlegadaViaje: llegadaDetectada,
+        fechaRegresoViaje: regresoDetectado
+      };
+    });
+  }, [combo, vuelosData]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -605,7 +669,23 @@ export default function CheckoutPage({ params }) {
   const granTotalFinal = Math.max(0, subtotal - cantidadDescontada);
 
   const hasAnyDiscount = appliedPromo || cuponesAplicados.length > 0;
-  const isFormValid = formData.nombre.trim() !== '' && formData.email.trim() !== '';
+  const effectiveArrivalDate =
+    formData.fechaLlegadaViaje ||
+    combo.map((it, idx) => extraerFechaLlegadaItem(it, vuelosData[idx], formData)).find(Boolean) ||
+    '';
+  const effectiveReturnDate =
+    formData.fechaRegresoViaje ||
+    combo.map((it, idx) => extraerFechaRegresoItem(it, vuelosData[idx], formData)).find(Boolean) ||
+    '';
+  const allItemsHaveServiceDate = combo.every((it, idx) =>
+    Boolean(extraerFechaServicioItem(it, vuelosData[idx]) || effectiveArrivalDate)
+  );
+  const isFormValid =
+    formData.nombre.trim() !== '' &&
+    formData.email.trim() !== '' &&
+    effectiveArrivalDate.trim() !== '' &&
+    effectiveReturnDate.trim() !== '' &&
+    allItemsHaveServiceDate;
 
   // Ref sincronizado en cada render para evitar closures congelados dentro de PayPalButtons
   const latestCartStateRef = useRef({
@@ -640,7 +720,7 @@ export default function CheckoutPage({ params }) {
     const currentCuponesAplicados = current.cuponesAplicados || cuponesAplicados;
 
     const metodoReal = metodoOverride || currentFormData.paymentMethod;
-    const nuevoNumConfirmacion = Math.floor(10000000 + Math.random() * 90000000).toString();
+    const nuevoNumConfirmacion = await obtenerSiguienteFolioCPT();
 
     // Respaldo automático de datos del pagador desde PayPal (details.payer)
     const paypalOrderId = detallesPago?.id || '';
@@ -656,23 +736,53 @@ export default function CheckoutPage({ params }) {
     const nombreFinalCliente = (currentFormData.nombre || '').trim() || paypalGivenName || 'Cliente PayPal';
     const apellidosFinalCliente = (currentFormData.apellidos || '').trim() || paypalSurname || '';
 
+    const llegadaGlobal =
+      currentFormData.fechaLlegadaViaje ||
+      (currentCombo || []).map((it, idx) => extraerFechaLlegadaItem(it, currentVuelosData[idx], currentFormData)).find(Boolean) ||
+      '';
+    const regresoGlobal =
+      currentFormData.fechaRegresoViaje ||
+      (currentCombo || []).map((it, idx) => extraerFechaRegresoItem(it, currentVuelosData[idx], currentFormData)).find(Boolean) ||
+      '';
+
     const datosFinalesCliente = {
       ...currentFormData,
       nombre: nombreFinalCliente,
       apellidos: apellidosFinalCliente,
       email: emailFinalCliente,
+      fechaLlegadaViaje: llegadaGlobal,
+      fechaRegresoViaje: regresoGlobal,
       paymentMethod: metodoReal,
       ...(paypalOrderId ? { paypalOrderId } : {}),
       ...(paypalPayerEmail ? { paypalPayerEmail } : {}),
       ...(paypalAmount ? { paypalAmount } : {})
     };
 
-    // FUSIÓN: Asignamos el vuelo en base al índice para garantizar que si hay 2 productos iguales, tengan sus propios vuelos
-    let comboFinalConVuelos = (currentCombo || []).map((item, idx) => ({
-      ...item,
-      extrasSolicitados: obtenerListaExtras(item, 'es'),
-      flightInfo: currentVuelosData[idx] || item.flightInfo || {}
-    }));
+    // FUSIÓN: Asignamos el vuelo y fechas de llegada/regreso/servicio en base al índice
+    let comboFinalConVuelos = (currentCombo || []).map((item, idx) => {
+      const v = currentVuelosData[idx] || {};
+      const fServicio = extraerFechaServicioItem(item, v) || llegadaGlobal;
+      const fLlegada = v.fechaLlegada || item.flightInfo?.fechaLlegada || item.config?.fechaLlegada || llegadaGlobal || fServicio;
+      const fSalida = v.fechaSalida || item.flightInfo?.fechaSalida || item.config?.fechaSalida || item.config?.fechaRegreso || regresoGlobal;
+
+      return {
+        ...item,
+        extrasSolicitados: obtenerListaExtras(item, 'es'),
+        config: {
+          ...(item.config || {}),
+          fechaLlegada: item.config?.fechaLlegada || fLlegada,
+          fechaSalida: item.config?.fechaSalida || fSalida,
+          fechaServicio: fServicio
+        },
+        flightInfo: {
+          ...(item.flightInfo || {}),
+          ...v,
+          fechaServicio: fServicio,
+          fechaLlegada: fLlegada,
+          fechaSalida: fSalida
+        }
+      };
+    });
 
     if (comboFinalConVuelos.length === 0) {
       comboFinalConVuelos = [{
@@ -840,7 +950,7 @@ export default function CheckoutPage({ params }) {
     payTotal: isEs ? "Total a Pagar" : "Total to Pay",
     finalize: isEs ? "Finalizar Reserva" : "Complete Booking",
     processing: isEs ? "Procesando..." : "Processing...",
-    errorForm: isEs ? "Llena Nombre y Correo para continuar" : "Fill your Name and Email",
+    errorForm: isEs ? "Llena Nombre, Correo, Fecha de Llegada, Fecha de Regreso y Fecha del Servicio para continuar" : "Please fill in Name, Email, Arrival Date, Return Date, and Service Date to continue",
     paymentMethodTitle: isEs ? "Método de Pago" : "Payment Method",
     paypalOptionTitle: "PayPal / Credit Card",
     paypalOptionDesc: isEs ? "Pago seguro" : "Secure payment",
@@ -1008,6 +1118,48 @@ export default function CheckoutPage({ params }) {
                           isEs={isEs}
                         />
                       </div>
+                      <div className="flex flex-col">
+                        <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-2 block">
+                          {isEs ? 'Fecha de Llegada a Los Cabos *' : 'Arrival Date in Los Cabos *'}
+                        </label>
+                        <input
+                          type="date"
+                          name="fechaLlegadaViaje"
+                          required
+                          value={effectiveArrivalDate}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setFormData((prev) => ({ ...prev, fechaLlegadaViaje: val }));
+                            combo.forEach((it, i) => {
+                              if (it.servicio === 'aeropuerto_hotel' || it.servicio === 'redondo') {
+                                handleVueloChange(i, 'fechaLlegada', val);
+                              }
+                            });
+                          }}
+                          className={`w-full p-4 border rounded-xl outline-none text-slate-900 font-bold ${effectiveArrivalDate ? 'bg-slate-50 border-slate-300' : 'bg-red-50/50 border-red-200'}`}
+                        />
+                      </div>
+                      <div className="flex flex-col">
+                        <label className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-2 block">
+                          {isEs ? 'Fecha de Regreso / Salida *' : 'Return / Departure Date *'}
+                        </label>
+                        <input
+                          type="date"
+                          name="fechaRegresoViaje"
+                          required
+                          value={effectiveReturnDate}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setFormData((prev) => ({ ...prev, fechaRegresoViaje: val }));
+                            combo.forEach((it, i) => {
+                              if (it.servicio === 'hotel_aeropuerto' || it.servicio === 'redondo') {
+                                handleVueloChange(i, 'fechaSalida', val);
+                              }
+                            });
+                          }}
+                          className={`w-full p-4 border rounded-xl outline-none text-slate-900 font-bold ${effectiveReturnDate ? 'bg-slate-50 border-slate-300' : 'bg-red-50/50 border-red-200'}`}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -1020,7 +1172,33 @@ export default function CheckoutPage({ params }) {
                     const esSalida = item.servicio === 'hotel_aeropuerto';
                     const esRedondo = item.servicio === 'redondo';
 
-                    if (!esLlegada && !esSalida && !esRedondo) return null;
+                    if (!esLlegada && !esSalida && !esRedondo) {
+                      const fechaItemActual = extraerFechaServicioItem(item, vuelosData[idx]);
+                      return (
+                        <div key={idx} className="bg-white border border-slate-200/60 rounded-[2rem] p-6 md:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mt-6 animate-fade-in">
+                          <h3 className="text-base font-black text-[#0f285e] mb-3 flex items-center gap-2 tracking-tight">
+                            <Calendar className="text-blue-600" size={20} /> {item.titulo}
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                            <div className="flex flex-col">
+                              <label className="text-[11px] font-black text-slate-700 uppercase tracking-widest mb-1.5">
+                                {isEs ? 'Fecha del Servicio / Actividad / Yate *' : 'Service / Activity / Yacht Date *'}
+                              </label>
+                              <input
+                                type="date"
+                                required
+                                value={fechaItemActual}
+                                onChange={(e) => handleVueloChange(idx, 'fechaServicio', e.target.value)}
+                                className={`w-full p-3.5 border rounded-xl outline-none text-slate-900 font-bold text-sm ${fechaItemActual ? 'bg-slate-50 border-slate-300' : 'bg-red-50/50 border-red-200'}`}
+                              />
+                            </div>
+                            <p className="text-xs text-slate-500 font-medium">
+                              {item.subtitulo}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    }
 
                     // 1. Extraemos el hotel y armamos la etiqueta exacta
                     const hotelNombre = item.config?.hotelId || item.config?.hotel || item.extrasEspeciales?.hotelOrigen || '';

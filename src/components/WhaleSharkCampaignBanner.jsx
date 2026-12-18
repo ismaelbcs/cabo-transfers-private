@@ -61,6 +61,15 @@ export default function WhaleSharkCampaignBanner({ lang = 'en' }) {
     return () => clearInterval(interval);
   }, [isOpen]);
 
+  // Cierre automático del anuncio después de 6 segundos
+  useEffect(() => {
+    if (!isOpen) return;
+    const autoCloseTimer = setTimeout(() => {
+      setIsOpen(false);
+    }, 6000);
+    return () => clearTimeout(autoCloseTimer);
+  }, [isOpen]);
+
   const handleBookNow = (withTransport = false) => {
     setIsOpen(false);
     setServicioSeleccionado('tours');
@@ -125,12 +134,12 @@ export default function WhaleSharkCampaignBanner({ lang = 'en' }) {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-[335px] sm:max-w-[440px] lg:max-w-4xl max-h-[86vh] overflow-y-auto lg:overflow-hidden bg-white rounded-3xl lg:rounded-[2rem] shadow-[0_25px_70px_rgba(15,23,42,0.28)] border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12"
           >
-            {/* Botón Cerrar: Elegante, alto contraste y fácil de ver/tocar para personas mayores */}
+            {/* Botón Cerrar: Color rojo de alto contraste y fácil de ver/tocar */}
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label={isEs ? 'Cerrar anuncio' : 'Close announcement'}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-slate-900/95 hover:bg-slate-800 text-white border-2 border-white/95 shadow-[0_6px_20px_rgba(15,23,42,0.35)] transition-all active:scale-95 cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-red-600 hover:bg-red-700 text-white border-2 border-white/95 shadow-[0_6px_20px_rgba(220,38,38,0.45)] transition-all active:scale-95 cursor-pointer"
             >
               <span className="text-[11px] sm:text-xs font-extrabold tracking-wide uppercase">
                 {isEs ? 'Cerrar' : 'Close'}

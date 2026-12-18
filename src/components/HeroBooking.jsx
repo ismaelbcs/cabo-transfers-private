@@ -215,10 +215,15 @@ export default function HeroBooking({ lang = 'es' }) {
                 <div
                   key={tour.id}
                   onClick={() => {
-                    setReserva(prev => ({ ...prev, tourId: tour.id }));
-                    setPaso(2);
-                    // Redirigir al Checkout si compran el tour directo desde aquí
-                    router.push(`/${lang}/checkout`);
+                    if (tour.id === 'arco') {
+                      router.push(`/${lang}/clear-boat`);
+                    } else if (tour.slug) {
+                      router.push(`/${lang}/tours/${tour.slug}`);
+                    } else {
+                      setReserva(prev => ({ ...prev, tourId: tour.id }));
+                      setServicioSeleccionado('tours');
+                      setPaso(2);
+                    }
                   }}
                   className="group bg-white rounded-[2rem] border border-slate-200/60 overflow-hidden cursor-pointer shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:border-slate-300 transition-all duration-300 flex flex-col min-h-[400px]"
                 >

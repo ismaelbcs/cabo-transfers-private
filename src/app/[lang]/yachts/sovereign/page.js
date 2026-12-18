@@ -475,6 +475,10 @@ export default function SovereignYachtPage({ params }) {
 
   // Manejar adición al Carrito del combo
   const handleAddToCart = () => {
+    if (!charterFecha) {
+      alert(isEs ? 'Por favor selecciona una fecha para tu chárter privado.' : 'Please select a date for your private yacht charter.');
+      return;
+    }
     agregarAlCombo({
       id: `yacht-sovereign-${Date.now()}`,
       titulo: isEs ? `Chárter en Superyate Sovereign 130ft (${paqueteSeleccionado.nameEs})` : `Sovereign 130ft Superyacht Charter (${paqueteSeleccionado.nameEn})`,
