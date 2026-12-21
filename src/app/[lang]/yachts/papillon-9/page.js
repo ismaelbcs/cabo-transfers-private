@@ -4,6 +4,7 @@
 import React, { useState, useMemo, use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import YachtSEOExperienceSection from '../../../../components/YachtSEOExperienceSection';
 import {
   Anchor,
   Users,
@@ -2170,6 +2171,7 @@ export default function Papillon9BlackYachtPage({ params }) {
           </div>
         </div>
       )}
+      <YachtSEOExperienceSection yachtKey="papillon-9" lang={lang} />
 
     </div>
   );

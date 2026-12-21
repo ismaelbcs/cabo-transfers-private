@@ -4,6 +4,7 @@
 import React, { useState, useMemo, use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import YachtSEOExperienceSection from '../../../../components/YachtSEOExperienceSection';
 import {
   Anchor,
   Users,
@@ -1903,6 +1904,7 @@ export default function BajaTherapyYachtPage({ params }) {
           </div>
         </div>
       )}
+      <YachtSEOExperienceSection yachtKey="baja-therapy" lang={lang} />
 
     </div>
   );

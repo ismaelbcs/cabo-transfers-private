@@ -4,6 +4,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import YachtSEOExperienceSection from './YachtSEOExperienceSection';
 import {
   Anchor,
   Users,
@@ -499,7 +500,7 @@ export default function YachtPageTemplate({ yacht, lang = 'en' }) {
                 </button>
                 <a
                   href={`https://wa.me/526121943286?text=${encodeURIComponent(
-                    `Hi Ballard Tours! I'm interested in chartering ${yacht.name} (${selectedPkg.labelEn}) for ${guests} guests.`
+                    `Hi Cabo Private Transportation! I'm interested in chartering ${yacht.name} (${selectedPkg.labelEn}) for ${guests} guests.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -513,6 +514,9 @@ export default function YachtPageTemplate({ yacht, lang = 'en' }) {
           </div>
         </div>
       </div>
+
+      {/* GUÍA SEO ORGÁNICA Y PREGUNTAS FRECUENTES */}
+      <YachtSEOExperienceSection yachtKey={yacht.slug} lang={lang} />
 
       {/* LIGHTBOX DE GALERÍA */}
       {lightboxIdx !== null && (
