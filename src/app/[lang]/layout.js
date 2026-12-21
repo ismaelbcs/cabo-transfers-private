@@ -10,6 +10,7 @@ import WhatsAppButton from '../../components/WhatsAppButton';
 import CartDrawer from '../../components/CartDrawer';
 import AuthAndPromoManager from '../../components/AuthAndPromoManager';
 import WhaleSharkCampaignBanner from '../../components/WhaleSharkCampaignBanner';
+import CookieConsentBanner from '../../components/CookieConsentBanner';
 import { Toaster } from 'sonner';
 import React, { use } from 'react';
 
@@ -102,6 +103,7 @@ export default function RootLayout({ children, params }) {
             {/* ✨ COMPONENTE DE AUTENTICACIÓN Y PROMOCIONES UNIFICADO ✨ */}
             <AuthAndPromoManager lang={lang} />
             <WhaleSharkCampaignBanner lang={lang} />
+            <CookieConsentBanner lang={lang} />
 
             <main className="min-h-screen">
               {children}
