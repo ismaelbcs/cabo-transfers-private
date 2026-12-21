@@ -159,6 +159,26 @@ export default function YachtSEOExperienceSection({ yachtKey = 'papillon-9', lan
         {
           q: '¿Con cuánta anticipación debo reservar un yate en Los Cabos?',
           a: 'Debido a la alta demanda en temporadas pico (invierno, Spring Break, verano y días festivos), recomendamos reservar tu embarcación con al menos 2 a 4 semanas de anticipación para asegurar tu fecha y horario preferidos.'
+        },
+        {
+          q: '¿Los niños son bienvenidos a bordo de los yates privados?',
+          a: 'Sí, nuestros charters privados son 100% familiares. Contamos con chalecos salvavidas certificados de diferentes tallas (incluyendo tallas infantiles) y nuestro chef puede preparar un menú especial adaptado al gusto de los más pequeños.'
+        },
+        {
+          q: '¿Puedo llevar bebidas especiales o algún alimento específico?',
+          a: 'Tu reservación ya incluye barra libre premium y menú completo de chef. Sin embargo, si deseas traer una botella de vino de colección, champagne específico o algún pastel especial, puedes hacerlo sin costo adicional de descorche, o bien pedirle a nuestro Concierge que lo consiga por ti antes de zarpar.'
+        },
+        {
+          q: '¿Qué sucede si hay mal clima o cierre de puerto el día de mi tour?',
+          a: 'La seguridad de nuestros pasajeros es la prioridad absoluta. Si la Capitanía de Puerto de Cabo San Lucas determina cierre de puerto por condiciones climáticas adversas o marejada fuerte, trabajaremos contigo de inmediato para reprogramar tu charter en otra fecha disponible o gestionar el reembolso correspondiente según nuestras políticas de garantía climática.'
+        },
+        {
+          q: '¿Se puede agregar tiempo extra si queremos quedarnos más horas en el mar?',
+          a: 'Sí. Si durante tu recorrido decides extender la experiencia —por ejemplo, para quedarte a ver el atardecer— puedes agregar horas adicionales directamente desde el cotizador al reservar o solicitándolo a tu capitán durante el viaje (sujeto a la disponibilidad de la embarcación ese día).'
+        },
+        {
+          q: '¿La propina para la tripulación está incluida en la tarifa?',
+          a: 'Al igual que en la industria náutica internacional y los servicios de hospitalidad de lujo en Los Cabos, la propina para el capitán, el chef y los marineros no está incluida en la tarifa base del charter y queda completamente a tu discreción según la calidad del servicio recibido (el estándar habitual en charters privados oscila entre el 15% y el 20%).'
         }
       ]
     : [
@@ -177,6 +197,26 @@ export default function YachtSEOExperienceSection({ yachtKey = 'papillon-9', lan
         {
           q: 'How far in advance should we book a yacht in Los Cabos?',
           a: 'During peak seasons (winter whale season, Spring Break, summer, and holidays), we recommend reserving 2 to 4 weeks in advance to guarantee your preferred vessel and departure time.'
+        },
+        {
+          q: 'Are children welcome aboard private yachts?',
+          a: 'Yes, our private charters are 100% family-friendly. We carry certified life jackets in multiple sizes (including child sizes) and our onboard chef can prepare kid-friendly menu options upon request.'
+        },
+        {
+          q: 'Can I bring special beverages or specific food items?',
+          a: 'Your charter already includes a premium open bar and freshly prepared chef menu. However, if you would like to bring a collector bottle of wine, specific champagne, or a celebration cake, you are welcome to do so with no corkage fee, or ask our Concierge to source it for you before departure.'
+        },
+        {
+          q: 'What happens if there is bad weather or a port closure on the day of my charter?',
+          a: 'Passenger safety is our absolute priority. If the Cabo San Lucas Port Captain closes the port due to inclement weather or rough seas, we will immediately work with you to reschedule for another available date or process a refund under our weather guarantee.'
+        },
+        {
+          q: 'Can we add extra hours if we want to stay out on the water longer?',
+          a: 'Yes. If you want to extend your trip — for example, to stay out for sunset — you can add extra hours when booking or request them from your captain during the charter, subject to vessel availability that day.'
+        },
+        {
+          q: 'Is crew gratuity included in the charter rate?',
+          a: 'Following international yachting standards in Los Cabos, gratuity for your captain, chef, and deckhands is not included in the base charter rate and is left to your discretion based on service quality (typically 15% to 20%).'
         }
       ];
 
@@ -315,7 +355,7 @@ export default function YachtSEOExperienceSection({ yachtKey = 'papillon-9', lan
         {/* Bloque 2 expandible con max-height suave (sin display:none para SEO y accesibilidad) */}
         <div
           className={`overflow-hidden transition-all duration-500 ease-in-out ${
-            expanded ? 'max-h-[1400px] opacity-100' : 'max-h-0 opacity-0'
+            expanded ? 'max-h-[5000px] opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
           <div className="space-y-4 text-sm sm:text-base leading-relaxed text-slate-600 pt-2 border-t border-slate-100">
@@ -348,6 +388,138 @@ export default function YachtSEOExperienceSection({ yachtKey = 'papillon-9', lan
                   <strong>Cabo Private Transportation</strong> coordina cada detalle, incluyendo traslados privados
                   redondos en SUV de lujo o Mercedes Sprinter desde tu hotel o villa.
                 </p>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  ¿Por qué elegir un Charter Privado en lugar de un Tour Compartido en Los Cabos?
+                </h3>
+                <p>
+                  Al planear unas vacaciones en Baja California Sur, muchos viajeros se preguntan si vale la pena
+                  invertir en la renta de un yate privado en Los Cabos frente a un boleto en un catamarán o barco
+                  turístico compartido. La diferencia transforma por completo la experiencia en el mar:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>Privacidad absoluta para tu grupo:</strong> Toda la embarcación —desde la proa hasta el
+                    flybridge y los camarotes interiores— es exclusivamente para ti y tus acompañantes, sin filas en el
+                    bar ni aglomeraciones para tomar fotografías frente a El Arco.
+                  </li>
+                  <li>
+                    <strong>Itinerario 100% flexible:</strong> Tú decides cuánto tiempo quedarte nadando en Bahía Santa
+                    María, si prefieres fondear en la tranquilidad de Bahía Chileno o si deseas extender tu recorrido
+                    por la costa del Pacífico para disfrutar el atardecer.
+                  </li>
+                  <li>
+                    <strong>Gastronomía y mixología a la medida:</strong> En lugar de menús estandarizados de buffet,
+                    disfrutas de un menú preparado al momento por tu chef privado y coctelería servida directamente en
+                    tu camastro o comedor.
+                  </li>
+                  <li>
+                    <strong>Ritmo y ambiente propio:</strong> Controla la música a través del sistema de sonido
+                    Bluetooth de alta fidelidad y elige exactamente el ambiente que buscas, ya sea un día de relajación
+                    total en familia o una celebración vibrante con amigos.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Guía de Temporadas: ¿Cuál es la Mejor Época para Navegar en Cabo San Lucas?
+                </h3>
+                <p>
+                  Gracias a su clima desértico privilegiado con más de 300 días de sol al año, la renta de embarcaciones
+                  en Cabo San Lucas es una actividad espectacular durante los doce meses. Cada estación ofrece un
+                  atractivo distinto en el Mar de Cortés y el Océano Pacífico:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>Invierno y Primavera (Diciembre a Abril) – Temporada de Ballenas:</strong> Es la época más
+                    solicitada para el avistamiento de ballenas en yate privado en Los Cabos. Miles de ballenas
+                    jorobadas y grises migran a las cálidas aguas de Baja California Sur, con temperaturas sumamente
+                    agradables (22 °C a 26 °C) y mares tranquilos por la mañana.
+                  </li>
+                  <li>
+                    <strong>Verano (Mayo a Agosto) – Aguas Cristalinas y Snorkel:</strong> El agua alcanza temperaturas
+                    cálidas y una visibilidad extraordinaria, convirtiendo a Bahía Chileno y Bahía Santa María en
+                    auténticos acuarios naturales ideales para paddleboard, snorkel y tapete flotante.
+                  </li>
+                  <li>
+                    <strong>Otoño (Septiembre a Noviembre) – El Mar Más Cálido y Torneos de Pesca:</strong> Octubre y
+                    noviembre combinan temperaturas cálidas en el océano con tardes frescas y cielos despejados, creando
+                    algunos de los atardeceres más intensos del año sobre el Pacífico.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Seguridad Marítima, Mantenimiento y Hospitalidad Cinco Estrellas
+                </h3>
+                <p>
+                  En <strong>Cabo Private Transportation</strong>, el lujo comienza con la tranquilidad. Cada una de
+                  nuestras embarcaciones en charter cumple con los más estrictos estándares de seguridad marítima
+                  nacional e internacional, sometiéndose a programas rigurosos de mantenimiento preventivo y limpieza
+                  profunda antes y después de cada salida.
+                </p>
+                <p>
+                  Nuestra tripulación está conformada por capitanes con licencia oficial y años de experiencia navegando
+                  las corrientes del Mar de Cortés y el Pacífico, acompañados por marineros y personal de hospitalidad
+                  bilingüe capacitados en primeros auxilios. Este compromiso es la razón por la que nuestros clientes nos
+                  califican con <strong>4.9 estrellas verificadas en Google</strong>.
+                </p>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Servicios Concierge y Experiencias Personalizadas a Bordo
+                </h3>
+                <p>
+                  Más allá de la navegación, nuestro equipo de Concierge en Los Cabos (con tiempo de respuesta menor a
+                  15 minutos) diseña experiencias a la medida para elevar tu día en el mar:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>Traslado terrestre privado VIP:</strong> Servicio redondo en SUV de lujo o Mercedes Sprinter
+                    con aire acondicionado y bebidas de cortesía desde cualquier resort o villa privada en Cabo San
+                    Lucas, el Corredor Turístico o San José del Cabo directo hasta nuestro muelle.
+                  </li>
+                  <li>
+                    <strong>Celebraciones y eventos especiales:</strong> Decoración floral o temática para cumpleaños,
+                    aniversarios, despedidas de soltera y propuestas de matrimonio frente a El Arco, además de pasteles
+                    artesanales y botellas de champagne premium.
+                  </li>
+                  <li>
+                    <strong>Entretenimiento y fotografía profesional:</strong> Contrata un fotógrafo o videógrafo
+                    profesional con dron para documentar tu paseo en yate, o suma un DJ en vivo para transformar la
+                    cubierta en un club privado sobre el mar.
+                  </li>
+                  <li>
+                    <strong>Juguetes acuáticos motorizados:</strong> Bajo solicitud previa, podemos coordinar la renta
+                    adicional de motos acuáticas (jet skis) o seabobs entregados directamente en la bahía donde fondee
+                    tu yate.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Qué Llevar a tu Paseo en Yate Privado en Los Cabos
+                </h3>
+                <p>
+                  Dado que nuestros charters incluyen alimentos, bebidas, toallas limpias y equipo acuático, solo
+                  necesitas empacar lo esencial:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    Traje de baño y una muda de ropa ligera o rompevientos suave (especialmente recomendable para los
+                    tours al atardecer entre noviembre y marzo).
+                  </li>
+                  <li>
+                    Protector solar biodegradable (ayudamos a conservar los arrecifes de Bahía Chileno y Bahía Santa
+                    María).
+                  </li>
+                  <li>Lentes de sol polarizados y sombrero o gorra con ajuste seguro para el viento.</li>
+                  <li>
+                    Cámara fotográfica o teléfono con funda resistente al agua para capturar la vida marina y las vistas
+                    panorámicas de Land&apos;s End.
+                  </li>
+                  <li>
+                    <strong>Nota sobre el calzado:</strong> Para cuidar las cubiertas de teca de la embarcación, todos
+                    los invitados abordan descalzos; nuestra tripulación resguardará tu calzado de forma segura durante
+                    todo el recorrido.
+                  </li>
+                </ul>
               </>
             ) : (
               <>
@@ -376,6 +548,119 @@ export default function YachtSEOExperienceSection({ yachtKey = 'papillon-9', lan
                   reunions, and corporate retreats. Our <strong>Cabo Private Transportation</strong> concierge can also
                   arrange private round-trip SUV or Mercedes Sprinter transfers directly from your resort or villa.
                 </p>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Why Choose a Private Yacht Charter Over a Shared Tour in Los Cabos?
+                </h3>
+                <p>
+                  When planning a vacation in Baja California Sur, many travelers compare booking a private yacht charter
+                  against tickets on a shared tourist catamaran. The difference elevates every minute on the water:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>Complete privacy for your group:</strong> The entire yacht — from the bow sun pads to the
+                    flybridge and interior cabins — is exclusively yours, with no bar lines or crowds blocking your
+                    photos at El Arco.
+                  </li>
+                  <li>
+                    <strong>100% flexible itinerary:</strong> You decide how long to swim in Santa Maria Bay, whether to
+                    anchor in calm Chileno Bay, or cruise further along the Pacific coast for golden hour.
+                  </li>
+                  <li>
+                    <strong>Tailored dining &amp; cocktails:</strong> Instead of mass buffet trays, enjoy freshly
+                    prepared dishes from your onboard chef and cocktails served directly to your lounge chair.
+                  </li>
+                  <li>
+                    <strong>Your own atmosphere &amp; playlist:</strong> Connect to the high-fidelity Bluetooth audio
+                    system and set the exact mood you want — from a peaceful family afternoon to a lively celebration.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Seasonal Guide: Best Time of Year to Sail in Cabo San Lucas
+                </h3>
+                <p>
+                  Blessed with over 300 sunny days a year, Cabo San Lucas offers world-class yachting year-round, with
+                  each season bringing its own highlight:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>Winter &amp; Spring (December to April) – Whale Watching Season:</strong> Peak season for
+                    private whale watching charters as thousands of humpback and gray whales migrate to Baja California
+                    Sur, with pleasant temperatures (72°F–79°F) and calm morning seas.
+                  </li>
+                  <li>
+                    <strong>Summer (May to August) – Crystal-Clear Snorkeling:</strong> Warm water temperatures and
+                    extraordinary underwater visibility turn Chileno Bay and Santa Maria Bay into natural aquariums for
+                    snorkeling, paddleboarding, and floating mats.
+                  </li>
+                  <li>
+                    <strong>Fall (September to November) – Warmest Seas &amp; Fishing Tournaments:</strong> October and
+                    November pair the warmest ocean temperatures of the year with crisp evenings and dramatic Pacific
+                    sunsets.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  Maritime Safety, Maintenance &amp; Five-Star Hospitality
+                </h3>
+                <p>
+                  At <strong>Cabo Private Transportation</strong>, luxury begins with peace of mind. Every charter
+                  vessel meets strict national and international maritime safety standards and undergoes preventive
+                  maintenance and deep sanitization before and after each trip.
+                </p>
+                <p>
+                  Our licensed captains and bilingual hospitality crews are trained in first aid and local Sea of Cortez
+                  and Pacific navigation — earning us a verified <strong>4.9-star Google rating</strong> for
+                  punctuality, cleanliness, and seamless communication.
+                </p>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  VIP Concierge Services &amp; Custom Onboard Upgrades
+                </h3>
+                <p>
+                  Our Los Cabos concierge team (average response time under 15 minutes) can customize your charter with:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    <strong>VIP private ground transfers:</strong> Round-trip luxury SUV or Mercedes Sprinter pickup
+                    with A/C and complimentary drinks from any resort or villa in Cabo San Lucas, the Tourist Corridor,
+                    or San José del Cabo directly to our dock.
+                  </li>
+                  <li>
+                    <strong>Special celebrations:</strong> Custom floral or themed décor for birthdays, anniversaries,
+                    bachelorette parties, and proposals at El Arco, plus artisan cakes and premium champagne.
+                  </li>
+                  <li>
+                    <strong>Photography &amp; live entertainment:</strong> Add a professional photographer, drone
+                    videographer, or live onboard DJ.
+                  </li>
+                  <li>
+                    <strong>Motorized water toys:</strong> Upon advance request, arrange jet skis or Seabobs delivered
+                    directly to your anchorage bay.
+                  </li>
+                </ul>
+
+                <h3 className="text-lg font-bold text-slate-900 pt-3">
+                  What to Bring on Your Private Yacht Charter in Los Cabos
+                </h3>
+                <p>
+                  Since food, drinks, fresh towels, and water toys are already aboard, you only need to pack the
+                  essentials:
+                </p>
+                <ul className="space-y-2 pl-4 list-disc">
+                  <li>
+                    Swimwear and a light cover-up or windbreaker (especially recommended for sunset cruises between
+                    November and March).
+                  </li>
+                  <li>Biodegradable reef-safe sunscreen to help protect Chileno Bay and Santa Maria Bay.</li>
+                  <li>Polarized sunglasses and a secure sun hat or cap.</li>
+                  <li>Camera or waterproof phone pouch for marine life and Land&apos;s End views.</li>
+                  <li>
+                    <strong>Footwear note:</strong> To protect the yacht&apos;s teak decks, all guests board barefoot;
+                    our crew safely stores your shoes throughout the charter.
+                  </li>
+                </ul>
               </>
             )}
           </div>
