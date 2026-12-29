@@ -61,6 +61,24 @@ export default function CancellationPolicy({ params }) {
         title: "Proceso de Reembolsos",
         text: "Los reembolsos aprobados se emiten en un plazo de 5 a 10 días hábiles. Importante: Las comisiones de procesamiento de tarjetas (aprox. 4% al 5% por Stripe/PayPal) no son reembolsables bajo ninguna circunstancia, ya que el procesador no las devuelve."
       },
+      scheduleModPolicy: {
+        badge: "Aplica para: Traslados, Cenas, Golf y Nightlife",
+        title: "Modificaciones y Confirmación de Horarios",
+        intro: "Para nuestros servicios de traslados, cenas, golf y nightlife se integran las siguientes condiciones de modificación y confirmación de horarios:",
+        paragraphs: [
+          "Cualquier modificación en el horario originalmente reservado deberá solicitarse con un mínimo de 72 horas de anticipación, de acuerdo con nuestras políticas de reservación.",
+          "Sin embargo, entendemos que durante su estancia los planes pueden cambiar, por lo que ofrecemos cierta flexibilidad para confirmar el horario de regreso.",
+          "En los servicios que tengan un horario de regreso pendiente por definir, solicitamos que el cliente confirme la hora definitiva con al menos 2 horas de anticipación respecto al horario de recogida deseado.",
+          "Una vez confirmada la hora de regreso, esta quedará establecida como horario oficial de recogida y comenzará a aplicarse nuestra política de tiempos de espera."
+        ],
+        importantTitle: "Importante:",
+        importantPoints: [
+          "Una vez confirmada la hora de recogida, no se aceptarán modificaciones de último momento que impliquen retrasar nuevamente el servicio.",
+          "Si el cliente confirma una hora y posteriormente solicita cambiarla cuando falte menos de 2 horas, la solicitud estará sujeta a disponibilidad y no estará garantizada.",
+          "El tiempo de tolerancia comenzará a contar a partir de la última hora de recogida confirmada y aceptada por Ballard Tour Services.",
+          "No tenemos inconveniente en realizar servicios que finalicen durante la madrugada, incluso a la 1:00 o 2:00 a. m., siempre que el horario haya sido coordinado previamente y se respeten las condiciones establecidas."
+        ]
+      },
       highSeason: "Nota de Temporada Alta: Durante el 15 de Diciembre al 5 de Enero y Semana Santa, las cancelaciones con menos de 7 días de anticipación no son reembolsables."
     },
     en: {
@@ -109,6 +127,24 @@ export default function CancellationPolicy({ params }) {
       refundProcess: {
         title: "Refund Process",
         text: "Approved refunds are processed within 5 to 10 business days. Please note: Credit card processing fees (approx. 4% to 5% by Stripe/PayPal) are strictly non-refundable under any circumstances, as the processor does not return them."
+      },
+      scheduleModPolicy: {
+        badge: "Applies to: Transfers, Dinners, Golf & Nightlife",
+        title: "Schedule Modifications & Pickup Confirmation",
+        intro: "For our transfers, dinner transportation, golf, and nightlife services, the following schedule modification and confirmation terms apply:",
+        paragraphs: [
+          "Any modification to the originally reserved schedule must be requested at least 72 hours in advance, in accordance with our booking policies.",
+          "However, we understand that plans can change during your stay, so we offer flexibility when confirming your return pickup time.",
+          "For services with a pending return pickup time, we kindly ask the client to confirm the final pickup time at least 2 hours prior to the desired pickup.",
+          "Once the return pickup time is confirmed, it becomes the official pickup time and our wait-time policy will apply accordingly."
+        ],
+        importantTitle: "Important:",
+        importantPoints: [
+          "Once the pickup time has been confirmed, last-minute modifications that delay the service again will not be accepted.",
+          "If the client confirms a pickup time and later requests a change with less than 2 hours' notice, the request will be subject to availability and is not guaranteed.",
+          "The grace/wait period will begin counting from the latest pickup time confirmed and accepted by Ballard Tour Services.",
+          "We are happy to accommodate services ending late at night, including 1:00 AM or 2:00 AM, provided the schedule has been coordinated in advance and these conditions are respected."
+        ]
       },
       highSeason: "Peak Season Note: From December 15th to January 5th and Easter Week, cancellations with less than 7 days notice are entirely non-refundable."
     }
@@ -212,6 +248,39 @@ export default function CancellationPolicy({ params }) {
               <p className="text-sm text-slate-500 font-medium leading-relaxed">{rule.text}</p>
             </div>
           ))}
+        </div>
+
+        {/* Política de Modificaciones y Confirmación de Horarios (Traslados, Cenas, Golf y Nightlife) */}
+        <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60 p-8 md:p-10 space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider">
+            <Clock size={13} />
+            <span>{t.scheduleModPolicy.badge}</span>
+          </div>
+
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {t.scheduleModPolicy.title}
+          </h2>
+
+          <p className="text-slate-700 font-semibold text-sm leading-relaxed">
+            {t.scheduleModPolicy.intro}
+          </p>
+
+          <div className="space-y-3 text-slate-600 font-medium text-sm leading-relaxed">
+            {t.scheduleModPolicy.paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+              {t.scheduleModPolicy.importantTitle}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-slate-600 font-medium leading-relaxed list-disc pl-5">
+              {t.scheduleModPolicy.importantPoints.map((pt, idx) => (
+                <li key={idx}>{pt}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Alertas Finales */}
