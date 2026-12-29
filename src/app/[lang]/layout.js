@@ -110,7 +110,7 @@ export default function RootLayout({ children, params }) {
             </main>
 
             <Footer t={t} lang={lang} />
-            <Toaster richColors position="bottom-right" />
+            <Toaster richColors position="top-center" />
 
             <WhatsAppButton lang={lang} />
 

@@ -7,6 +7,7 @@ const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [combo, setCombo] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false); // Para evitar problemas de hidratación en Next.js
 
   // 1. Al cargar la página, buscamos si ya había un carrito guardado
@@ -105,7 +106,7 @@ export function CartProvider({ children }) {
   };
 
   return (
-    <CartContext.Provider value={{ combo, agregarAlCombo, eliminarDelCombo, vaciarCombo, isLoaded }}>
+    <CartContext.Provider value={{ combo, agregarAlCombo, eliminarDelCombo, vaciarCombo, isCartOpen, setIsCartOpen, isLoaded }}>
       {children}
     </CartContext.Provider>
   );

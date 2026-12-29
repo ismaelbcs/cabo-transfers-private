@@ -6,8 +6,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ShoppingCart, Globe, Menu, X, Users, LogOut, Ticket } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
+import { useCart } from '../context/CartContext';
 
 export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
+  const { combo = [], setIsCartOpen } = useCart() || {};
+  const liveCartCount = combo.length || cartCount;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
 
@@ -150,14 +153,19 @@ export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
 
             {renderAuthButton(false)}
 
-            <Link href={`/${lang}/cart`} className="relative p-2 hover:text-slate-900 transition-colors group">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen && setIsCartOpen(true)}
+              aria-label={lang === 'es' ? 'Abrir carrito' : 'Open cart'}
+              className="relative p-2 hover:text-slate-900 transition-colors group"
+            >
               <ShoppingCart size={20} className="group-hover:scale-110 transition-transform" />
-              {cartCount > 0 && (
+              {liveCartCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 bg-slate-900 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center ring-2 ring-white">
-                  {cartCount}
+                  {liveCartCount}
                 </span>
               )}
-            </Link>
+            </button>
 
             <button onClick={toggleLanguage} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest active:scale-95 transition-all bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200 hover:text-slate-900">
               <Globe size={14} /> {lang === 'en' ? 'EN' : 'ES'}
@@ -179,10 +187,15 @@ export default function Navbar({ t, lang = 'en', cartCount = 0 }) {
             <button onClick={toggleLanguage} className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-slate-100 border border-slate-200 text-slate-600">
               <Globe size={12} /> {lang}
             </button>
-            <Link href={`/${lang}/cart`} className="relative text-slate-700">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen && setIsCartOpen(true)}
+              aria-label={lang === 'es' ? 'Abrir carrito' : 'Open cart'}
+              className="relative text-slate-700 p-1"
+            >
               <ShoppingCart size={20} />
-              {cartCount > 0 && <span className="absolute -top-1.5 -right-1.5 bg-slate-900 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center ring-2 ring-white">{cartCount}</span>}
-            </Link>
+              {liveCartCount > 0 && <span className="absolute -top-1 -right-1 bg-slate-900 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center ring-2 ring-white">{liveCartCount}</span>}
+            </button>
             <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="focus:outline-none p-1 text-slate-900">
               {isMenuOpen ? <X size={26} /> : <Menu size={26} />}
             </button>
