@@ -78,9 +78,6 @@ export default function TransportBookingForm({ lang = 'es' }) {
       tipoEspecial: 'transporte',
       config: { ...reserva }
     });
-
-    // 👇 REDIRIGE A LA PÁGINA DEL CARRITO (CART) PARA VER LOS TOURS EXTRAS
-    router.push(`/${lang}/cart`);
   };
 
   return (

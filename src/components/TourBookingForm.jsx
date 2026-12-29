@@ -125,8 +125,6 @@ export default function TourBookingForm({ lang = 'es' }) {
       tipoEspecial: 'tour',
       config: { ...reserva, incluirTransporte }
     });
-
-    router.push(`/${lang}/cart`);
   };
 
   if (!tr) return null;

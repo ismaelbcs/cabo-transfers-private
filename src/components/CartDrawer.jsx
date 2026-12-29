@@ -92,7 +92,7 @@ export default function CartDrawer({ lang = 'es' }) {
 
   const procederAlPago = () => {
     setIsCartOpen(false);
-    router.push(`/${lang}/cart`);
+    router.push(`/${lang}/cart?step=2`);
   };
 
   if (!isMounted) return null;

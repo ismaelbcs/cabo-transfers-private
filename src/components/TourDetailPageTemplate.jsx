@@ -138,8 +138,6 @@ export default function TourDetailPageTemplate({ lang = 'es', tourId, slug }) {
       tipoEspecial: 'tour',
       config: { ...reserva, incluirTransporte }
     });
-
-    router.push(`/${lang}/cart`);
   };
 
   if (!tr) return null;

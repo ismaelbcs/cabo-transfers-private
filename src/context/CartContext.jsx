@@ -87,6 +87,7 @@ export function CartProvider({ children }) {
     const normalized = normalizarItemCombo(item);
     if (!normalized) return;
     setCombo((prev) => [...prev, normalized]);
+    setIsCartOpen(true);
   };
 
   const eliminarDelCombo = (idOrIndex) => {

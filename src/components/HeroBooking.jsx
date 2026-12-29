@@ -432,7 +432,6 @@ export default function HeroBooking({ lang = 'es' }) {
                                   });
                                   setServicioSeleccionado('');
                                   setVistaEspecial(null);
-                                  router.push(`/${lang}/cart`);
                                 }}
                                 className="w-full md:w-auto px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-sm transition-all flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-md active:scale-95"
                               >
@@ -570,7 +569,6 @@ export default function HeroBooking({ lang = 'es' }) {
                                   });
                                   setServicioSeleccionado('');
                                   setVistaEspecial(null);
-                                  router.push(`/${lang}/cart`);
                                 }}
                                 className="w-full md:w-auto px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-sm transition-all flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-md active:scale-95"
                               >
@@ -708,7 +706,6 @@ export default function HeroBooking({ lang = 'es' }) {
                                   });
                                   setServicioSeleccionado('');
                                   setVistaEspecial(null);
-                                  router.push(`/${lang}/cart`);
                                 }}
                                 className="w-full md:w-auto px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-sm transition-all flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-md active:scale-95"
                               >

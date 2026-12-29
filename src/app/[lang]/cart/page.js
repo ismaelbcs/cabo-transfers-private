@@ -480,6 +480,15 @@ export default function CheckoutPage({ params }) {
   const [numConfirmacion, setNumConfirmacion] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('step') === '2') {
+        setStep(2);
+      }
+    }
+  }, []);
   // Estados para el Modal de Promociones
   const [showPromoModal, setShowPromoModal] = useState(false);
   const [promoInput, setPromoInput] = useState('');
