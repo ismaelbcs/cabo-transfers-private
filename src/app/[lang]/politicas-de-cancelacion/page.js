@@ -61,6 +61,42 @@ export default function CancellationPolicy({ params }) {
         title: "Proceso de Reembolsos",
         text: "Los reembolsos aprobados se emiten en un plazo de 5 a 10 días hábiles. Importante: Las comisiones de procesamiento de tarjetas (aprox. 4% al 5% por Stripe/PayPal) no son reembolsables bajo ninguna circunstancia, ya que el procesador no las devuelve."
       },
+      waitTimePolicy: {
+        badge: "Política de Tiempos de Espera y Cargos por Demora",
+        title: "Tiempos de Espera, Tolerancia y Cargos por Demora",
+        intro: "Para garantizar la puntualidad y disponibilidad de nuestras unidades, todos los servicios están sujetos a los siguientes tiempos de espera:",
+        sections: [
+          {
+            heading: "1. Servicios con horario de recogida programado",
+            paragraphs: [
+              "Una vez llegada la hora de recogida confirmada por el cliente, se otorgarán 10 minutos de tolerancia sin costo adicional.",
+              "Si transcurridos los 10 minutos el cliente o la persona responsable del grupo solicita más tiempo de espera, se aplicará un cargo adicional de $15 USD por cada bloque de 10 minutos adicionales.",
+              "La extensión de espera estará sujeta a la disponibilidad del operador y deberá cumplir con las siguientes condiciones:"
+            ],
+            bullets: [
+              "El cliente o la persona encargada deberá mantener comunicación directa con nuestro equipo o con el chofer.",
+              "El cargo adicional deberá liquidarse en el momento, directamente con el chofer, mediante efectivo o tarjeta bancaria (la unidad cuenta con terminal de pago).",
+              "Una vez confirmado el pago, el operador podrá continuar esperando, siempre que su disponibilidad lo permita."
+            ]
+          },
+          {
+            heading: "2. Falta de comunicación o pago",
+            paragraphs: [
+              "Si transcurridos los 10 minutos de tolerancia no recibimos respuesta del cliente o de la persona responsable, o si no se realiza el pago correspondiente por la extensión de espera, el operador estará autorizado a retirarse de la ubicación.",
+              "En este caso, el servicio se considerará como No Show (no presentación), por lo que no procederá ningún reembolso."
+            ],
+            bullets: []
+          },
+          {
+            heading: "3. Extensiones de tiempo",
+            paragraphs: [
+              "El cobro por tiempo adicional no garantiza una espera ilimitada. Cualquier extensión estará sujeta a la disponibilidad del operador y a la programación de los siguientes servicios.",
+              "Los cargos por demora se aplican por cada bloque de 10 minutos adicionales y no son acumulables como crédito para otros servicios."
+            ],
+            bullets: []
+          }
+        ]
+      },
       scheduleModPolicy: {
         badge: "Aplica para: Traslados, Cenas, Golf y Nightlife",
         title: "Modificaciones y Confirmación de Horarios",
@@ -127,6 +163,42 @@ export default function CancellationPolicy({ params }) {
       refundProcess: {
         title: "Refund Process",
         text: "Approved refunds are processed within 5 to 10 business days. Please note: Credit card processing fees (approx. 4% to 5% by Stripe/PayPal) are strictly non-refundable under any circumstances, as the processor does not return them."
+      },
+      waitTimePolicy: {
+        badge: "Wait Time & Delay Fee Policy",
+        title: "Wait Times, Grace Period & Delay Fees",
+        intro: "To ensure punctuality and vehicle availability, all services are subject to the following wait-time policy:",
+        sections: [
+          {
+            heading: "1. Services with a scheduled pickup time",
+            paragraphs: [
+              "Once the client's confirmed pickup time arrives, a 10-minute grace period is provided at no additional charge.",
+              "If after 10 minutes the client or group leader requests additional wait time, a fee of $15 USD will apply for each additional 10-minute block.",
+              "Any wait-time extension is subject to driver availability and must meet the following conditions:"
+            ],
+            bullets: [
+              "The client or designated person must maintain direct communication with our team or the driver.",
+              "The additional fee must be paid immediately, directly to the driver, via cash or bank card (the vehicle is equipped with a payment terminal).",
+              "Once payment is confirmed, the driver may continue waiting, provided their schedule allows it."
+            ]
+          },
+          {
+            heading: "2. Lack of communication or payment",
+            paragraphs: [
+              "If after the 10-minute grace period we receive no response from the client or responsible party, or if the corresponding extension fee is not paid, the driver is authorized to leave the pickup location.",
+              "In this case, the service will be considered a No Show, and no refund will be issued."
+            ],
+            bullets: []
+          },
+          {
+            heading: "3. Time extensions",
+            paragraphs: [
+              "Payment for additional wait time does not guarantee unlimited waiting. Any extension is subject to driver availability and subsequent scheduled services.",
+              "Delay fees apply per each additional 10-minute block and cannot be accumulated as credit toward other services."
+            ],
+            bullets: []
+          }
+        ]
       },
       scheduleModPolicy: {
         badge: "Applies to: Transfers, Dinners, Golf & Nightlife",
@@ -248,6 +320,42 @@ export default function CancellationPolicy({ params }) {
               <p className="text-sm text-slate-500 font-medium leading-relaxed">{rule.text}</p>
             </div>
           ))}
+        </div>
+
+        {/* Política de Tiempos de Espera y Cargos por Demora */}
+        <div id="tiempos-de-espera" className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60 p-8 md:p-10 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wider">
+            <Clock size={13} />
+            <span>{t.waitTimePolicy.badge}</span>
+          </div>
+
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {t.waitTimePolicy.title}
+          </h2>
+
+          <p className="text-slate-600 font-medium text-sm leading-relaxed">
+            {t.waitTimePolicy.intro}
+          </p>
+
+          <div className="space-y-5">
+            {t.waitTimePolicy.sections.map((sec, idx) => (
+              <div key={idx} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 space-y-3">
+                <h3 className="text-base font-bold text-slate-900">{sec.heading}</h3>
+                {sec.paragraphs.map((p, pIdx) => (
+                  <p key={pIdx} className="text-sm text-slate-600 font-medium leading-relaxed">
+                    {p}
+                  </p>
+                ))}
+                {sec.bullets.length > 0 && (
+                  <ul className="space-y-2 text-sm text-slate-600 font-medium leading-relaxed list-disc pl-5 pt-1">
+                    {sec.bullets.map((b, bIdx) => (
+                      <li key={bIdx}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Política de Modificaciones y Confirmación de Horarios (Traslados, Cenas, Golf y Nightlife) */}
