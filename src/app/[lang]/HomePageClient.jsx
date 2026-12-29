@@ -23,6 +23,7 @@ import {
 import { useBooking } from '../../context/BookingContext';
 import FeaturedTours from '../../components/FeaturedTours';
 import HeroBooking from '../../components/HeroBooking';
+import HeroReviewsBadge from '../../components/HeroReviewsBadge';
 import TransportBookingForm from '../../components/TransportBookingForm';
 import TourBookingForm from '../../components/TourBookingForm';
 import TrustAndReviews from '../../components/TrustAndReviews';
@@ -593,19 +594,20 @@ export default function Home() {
 
       {/* ===== PASO 1: WIDGET HERO CON VIDEO DE FONDO ===== */}
       {paso === 1 && (
-        <section className="relative pt-32 pb-16 px-4 flex flex-col justify-start animate-fade-in bg-white">
-          <div className="absolute top-0 left-0 w-full h-[60vh] bg-slate-950 overflow-hidden z-0 rounded-b-3xl md:rounded-b-[4rem]">
-            <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-60">
+        <section className="relative pt-28 md:pt-32 pb-16 px-4 flex flex-col justify-start animate-fade-in bg-white">
+          <div className="absolute top-0 left-0 w-full h-[500px] md:h-[540px] bg-[#0b1f3a] overflow-hidden z-0">
+            <video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-55">
               <source src="/private-luxury-transfers-cabo-san-lucas.mp4" type="video/mp4" />
             </video>
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-900/50 to-transparent z-10"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0b1f3a]/60 via-[#0b1f3a]/40 to-[#0b1f3a]/70 z-10"></div>
           </div>
 
-          <div className="max-w-4xl mx-auto text-center mb-8 relative z-20 mt-4 md:mt-8">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tighter leading-normal pb-2 drop-shadow-lg" style={{ letterSpacing: '-0.03em' }}>
-              {lang === 'es' ? 'TRANSPORTE PRIVADO Y SHUTTLES EN LOS CABOS.' : <><span className="text-white">PREMIUM CABO AIRPORT SHUTTLE</span> & PRIVATE TOURS.</>}
+          <div className="max-w-4xl mx-auto text-center mb-28 md:mb-32 relative z-20 mt-2 md:mt-6">
+            <h1 className="text-4xl md:text-5xl lg:text-[56px] font-bold text-white mb-2 tracking-tight leading-[1.12] drop-shadow-md">
+              {lang === 'es' ? 'Transporte Privado y Shuttles en Los Cabos' : 'Private Transportation & Shuttles in Los Cabos'}
             </h1>
-            <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto font-medium leading-relaxed drop-shadow-md">
+            <HeroReviewsBadge lang={lang} />
+            <p className="text-base md:text-lg text-slate-100 max-w-2xl mx-auto font-medium leading-relaxed mt-3 drop-shadow-md">
               {lang === 'es' ? 'Reserva tu traslado seguro, sin filas y puerta a puerta en el Aeropuerto SJD.' : 'Reliable, safe, and private transportation from SJD Airport to your resort. Skip the taxi lines.'}
             </p>
           </div>
