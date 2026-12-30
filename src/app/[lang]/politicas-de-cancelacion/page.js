@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, use } from 'react';
-import { AlertTriangle, Clock, CalendarX, Plane, CloudRain } from 'lucide-react';
+import { AlertTriangle, Clock, CalendarX, Plane, CloudRain, Car } from 'lucide-react';
 
 export default function CancellationPolicy({ params }) {
   const resolvedParams = use(params);
@@ -55,6 +55,11 @@ export default function CancellationPolicy({ params }) {
           icon: <Clock size={18} />,
           title: "Llegadas Tardías y Tiempos de Espera",
           text: "En el aeropuerto, ofrecemos 60 minutos de gracia tras el aterrizaje. En el hotel/villa, ofrecemos 15 minutos de gracia. Superado este tiempo sin comunicación, el vehículo se retirará y se considerará No Show (sin reembolso)."
+        },
+        {
+          icon: <Car size={18} />,
+          title: "Asignación de Vehículos SUV",
+          text: "Al reservar un vehículo tipo SUV, la asignación se realiza dentro de la misma categoría ejecutiva (Chevrolet Suburban o Ford Expedition) según disponibilidad operativa, por lo que no se garantiza un modelo específico."
         }
       ],
       refundProcess: {
@@ -158,6 +163,11 @@ export default function CancellationPolicy({ params }) {
           icon: <Clock size={18} />,
           title: "Late Arrivals and Wait Times",
           text: "At the airport, we offer a 60-minute grace period after landing. At hotels/villas, we offer a 15-minute grace period. If this time is exceeded without communication, the vehicle will leave and it will be considered a No Show (no refund)."
+        },
+        {
+          icon: <Car size={18} />,
+          title: "SUV Vehicle Assignment",
+          text: "When booking an SUV vehicle, assignment is made within the same executive category (Chevrolet Suburban or Ford Expedition) based on operational availability; therefore, a specific model is not guaranteed."
         }
       ],
       refundProcess: {
@@ -310,7 +320,7 @@ export default function CancellationPolicy({ params }) {
         </div>
 
         {/* Reglas Especiales Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {t.specialRules.map((rule, idx) => (
             <div key={idx} className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60 p-6">
               <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-900 mb-4 border border-slate-100">
