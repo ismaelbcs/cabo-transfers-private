@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Zap, Eye, Flame } from 'lucide-react';
+import { Zap, Eye, Flame, X } from 'lucide-react';
 
 export default function UrgencyBanner({ lang = 'es', locationName = '' }) {
   const [dayIndex, setDayIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     // Usamos el día actual para que sea consistente a lo largo del día
@@ -79,13 +80,25 @@ export default function UrgencyBanner({ lang = 'es', locationName = '' }) {
         </div>
       </div>
 
-      {/* Urgency Banner Original */}
-      <div className={`p-3 rounded-xl border ${activeBanner.bgClass} flex items-center gap-3 animate-fade-in shadow-sm`}>
-        {activeBanner.icon}
-        <span className={`text-sm font-semibold leading-snug ${activeBanner.textClass}`}>
-          {lang === 'es' ? activeBanner.textES : activeBanner.textEN}
-        </span>
-      </div>
+      {/* Urgency Banner flotante en la esquina inferior izquierda (junto al letrero del Tiburón Ballena) */}
+      {!dismissed && (
+        <div className="fixed bottom-[82px] left-4 sm:bottom-[94px] sm:left-5 z-[84] max-w-[270px] sm:max-w-[310px] animate-fade-in">
+          <div className={`relative p-2.5 pr-7 sm:p-3 sm:pr-8 rounded-2xl border ${activeBanner.bgClass} flex items-center gap-2.5 shadow-[0_10px_30px_rgba(15,23,42,0.12)]`}>
+            {activeBanner.icon}
+            <span className={`text-[11px] sm:text-xs font-semibold leading-snug ${activeBanner.textClass}`}>
+              {lang === 'es' ? activeBanner.textES : activeBanner.textEN}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              aria-label={lang === 'es' ? 'Cerrar aviso' : 'Close notice'}
+              className="absolute top-1.5 right-1.5 p-1 rounded-full text-slate-500 hover:text-slate-800 hover:bg-black/5 transition-colors"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
